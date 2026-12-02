@@ -1,285 +1,213 @@
 # Spens
 
-A personal finance app built with Rails 8. Track income, expenses, debts, and savings goals across multiple workspaces — with built-in analytics and bilingual support (English & French).
+A personal finance and budgeting app for francophone Africa, in French and English. Live at **[spens.me](https://spens.me)**.
 
-**Live at [spens.me](https://spens.me)**
+## What it does
 
----
+- **Quick add**: type or dictate a phrase like `taxi 2000` or `prêté 5000 à Jean` and it becomes an expense, income, transfer or debt entry.
+- **Accounts and transactions**: cash, bank, mobile money and savings accounts. Income, expenses and transfers (with fees) update balances.
+- **Budgets**: monthly plans per category, with optional rollover, and planned vs. actual spending for each category and month.
+- **Savings goals**: a target amount and date on an account, with deposits and progress.
+- **Debts**: money lent and borrowed, per person, with repayments, write-offs and netting what two people owe each other.
+- **Statement import**: upload screenshots or PDFs of a bank or mobile-money statement, review the lines it found, save them, and undo the import if needed.
+- **Shared spaces**: separate spaces (personal, household, business), each with its own currency, and email invitations to share a space with other people.
+- **Analyses**: spending by category and spending patterns over a chosen period.
+- **Daily reminder**: an optional evening reminder by web push or email, sent at each member's local time.
+- Sign-in with a one-time code by email (no passwords), and a guided onboarding.
 
-## Features
-
-### Passwordless Authentication
-Sign up with your name and email. Log in with a 6-digit OTP code sent to your inbox — no passwords to remember. Codes expire after 10 minutes.
-
-### Guided Onboarding
-A 3-step wizard walks new users through setup:
-1. **Financial goals** — pick what matters (save for emergencies, pay off debt, track spending, etc.)
-2. **Profile** — choose your country and currency, set income frequency and source
-3. **Accounts** — create your first accounts with opening balances
-
-### Spaces (Multi-Workspace)
-Create separate spaces for different contexts (personal, business, side project). Each space has its own currency, country, accounts, transactions, debts, and goals. Switch between them instantly.
-
-### Accounts & Transactions
-- Create unlimited accounts (checking, savings, cash, mobile money, etc.)
-- Record income, expenses, and transfers between accounts
-- Assign transaction types (groceries, rent, salary, freelance, etc.) — or create your own
-- Balances update automatically
-- Locale-aware suggestions for account names and transaction categories
-
-### Savings Goals
-Set a target amount on any account. Track progress with percentage indicators and visual progress bars.
-
-### Debt Tracking
-Log money you've lent or borrowed, with contact names. Track repayments over time. Linked transactions update debt totals automatically. Mark debts as paid when settled.
-
-### Analytics Dashboard
-Three tabs with interactive charts (Chart.js + Chartkick):
-- **Income & Expenses** — totals, category breakdowns (doughnut), cash flow trend (line), top spending categories (bar)
-- **Debts** — amounts owed to/by you, breakdowns by person, repayment trends
-- **Savings** — total balance, distribution across accounts, goal progress, monthly saving trends
-
-Filter by 9 time periods: today, yesterday, this week, this month, last 3/6/12 months, all time, or custom date range.
-
-### Home Dashboard
-Summary cards (total balance, saved this month, debts owed to you, debts you owe) plus a paginated transaction feed with infinite scroll via Turbo Streams.
-
-### Bilingual (English & French)
-URL-scoped locale (`/en/...`, `/fr/...`) with automatic detection from browser headers. All UI labels, account templates, and transaction type suggestions adapt to the user's language.
-
-### Currency & Country Support
-170+ currencies with priority on West/Central African currencies (XOF, XAF). Smart formatting with K/M/B abbreviations. ISO 3166 country list with regional priority.
-
----
-
-## Tech Stack
+## How it's built
 
 | Layer | Technology |
-|-------|------------|
-| Framework | Rails 8.1, Ruby 3.3.14 |
-| Database | PostgreSQL 16 (UUID primary keys) |
-| Frontend | Hotwire (Turbo + Stimulus), Tailwind CSS, Importmap |
-| Components | ViewComponent |
-| Charts | Chartkick + Chart.js + Groupdate |
-| Auth | Devise (session management) + custom OTP flow |
-| Background Jobs | Solid Queue (in-Puma), Sidekiq + Redis |
-| Cache / Cable | Solid Cache, Solid Cable (PostgreSQL-backed) |
-| Assets | Propshaft |
-| Money | money-rails, countries gem |
-| Email | Brevo SMTP |
-| Testing | RSpec, FactoryBot, SimpleCov, Vitest, jsdom |
-| Code Quality | RuboCop (Rails + RSpec cops), Brakeman |
-| Deployment | Kamal 2, Docker, GHCR |
+|---|---|
+| Framework | Ruby on Rails 8.1, Ruby 3.3 |
+| Frontend | Hotwire (Turbo, Stimulus), importmap, ViewComponent |
+| Styling | Tailwind CSS |
+| Mobile | Hotwire Native Android app, in a separate repo: [daviddossou/spens-android](https://github.com/daviddossou/spens-android) |
+| Database | PostgreSQL 16, UUID primary keys |
+| Background jobs | Solid Queue in production (running inside Puma, with recurring jobs). Sidekiq + Redis in local development |
+| Cache / errors | Solid Cache, Solid Cable, Solid Errors |
+| AI | Anthropic Claude API (Haiku) for quick-add phrases the rules can't read, and for reading statement images and PDFs |
+| Auth | Devise + custom email OTP, Cloudflare Turnstile |
+| Email / analytics | Brevo, PostHog, Meta Pixel + Conversions API |
+| Tests | RSpec, FactoryBot, shoulda-matchers, SimpleCov. Vitest + jsdom for Stimulus controllers |
+| Quality | RuboCop, Brakeman, `importmap audit` |
+| Deployment | Docker, Kamal 2, GitHub Actions, GitHub Container Registry |
 
-### Architecture Highlights
+## Technical highlights
 
-- **Form objects** (`BaseForm` + per-resource forms) encapsulate validation and persistence outside controllers
-- **Service objects** for business logic (transaction creation, account/type lookup, currency/country services, suggestions)
-- **ViewComponent** for all UI primitives (buttons, cards, stats, navigation, form fields)
-- **Space-scoped multi-tenancy** via `SpaceScoping` concern — all queries filtered by active space
-- **Onboarding gate** blocks access to the app until setup is complete
+### Rule-first natural-language entry, with an AI fallback
 
----
+**Problem:** turn a short phrase, often dictated, with spelled-out numbers and little punctuation, in French or English, into a correct transaction. Do it without paying for a model call on every entry.
 
-## Development
+**Approach:**
+- A deterministic parser reads the kind (expense, income, transfer, debt), the amount, the fee, the date, the account, the category and the person.
+- A coordinator calls Claude only when the rules are not confident **and** the missing piece is something a model can supply. If the rules already found a transfer, or a debt with a known person, the rest is the user's choice, so no call is made.
+- The live preview, which updates as the user types, always runs on rules only (`ai: false`).
+- The model answers through tool use (strict JSON). Its category is checked against the app's own taxonomy, so it can't invent one. If no API key is configured, the feature runs on rules only, which is the case in development, test and CI.
+- Usage teaches the rules:
+  - When a user edits a parsed entry, the correction becomes a vocabulary entry for that space, active right away.
+  - When the model rescues a phrase, what it found is saved as a *candidate* alias or keyword. The rules use it only after an admin approves it, so the next similar phrase needs no model call.
+
+**Where to look:**
+- [`app/services/quick_entry/coordinator.rb`](app/services/quick_entry/coordinator.rb), [`parser.rb`](app/services/quick_entry/parser.rb) and [`anthropic_parser.rb`](app/services/quick_entry/anthropic_parser.rb)
+- [`correction_learner.rb`](app/services/quick_entry/correction_learner.rb) and [`ai_assist_learner.rb`](app/services/quick_entry/ai_assist_learner.rb)
+- [`app/models/concerns/learnable.rb`](app/models/concerns/learnable.rb)
+- [`app/javascript/controllers/dictation_controller.js`](app/javascript/controllers/dictation_controller.js), which uses the browser's own speech recognition, so no audio is sent to the server.
+
+### Money and amounts
+
+**Problem:** people type amounts as `12,50`, `1 250,50`, `1.250,50` or `1,250.50`, and repeated arithmetic must not leave sub-cent noise in balances.
+
+**Approach:**
+- Amounts are stored as `decimal(15,2)`.
+- Each space has a single currency (XOF by default).
+- An `AmountInput` concern normalizes typed amounts before casting. A lone separator followed by exactly three digits is read as a thousands separator.
+- A `RoundsMoney` concern rounds declared money columns to two decimals before every save.
+- Balance and debt side effects are applied by one ledger service: an edit reverses the old effect and then applies the new one.
+
+**Where to look:** [`app/models/concerns/amount_input.rb`](app/models/concerns/amount_input.rb), [`rounds_money.rb`](app/models/concerns/rounds_money.rb), [`app/services/transaction_ledger.rb`](app/services/transaction_ledger.rb)
+
+### Shared spaces and access control
+
+**Problem:** several people can share a space, and a user must never see another space's data.
+
+**Approach:**
+- Users join spaces through `Membership`, and invitations use a secure token.
+- The current space is always looked up through `current_user.spaces`.
+- Every record lookup goes through the current space's associations (`current_space.transactions.find(...)`), so an ID from another space returns a 404.
+- Request specs cover cross-space access.
+- Sign-up, sign-in and code verification are rate-limited with Rails `rate_limit`, and sign-up and sign-in are also protected with Cloudflare Turnstile.
+- Admin actions, impersonation included, are written to an audit log.
+
+**Where to look:** [`app/controllers/concerns/space_scoping.rb`](app/controllers/concerns/space_scoping.rb), [`app/models/membership.rb`](app/models/membership.rb), [`app/controllers/invitations_controller.rb`](app/controllers/invitations_controller.rb)
+
+### One Rails app for web and Android
+
+**Problem:** ship a native Android app without maintaining a second front end.
+
+**Approach:**
+- The Android app is a Hotwire Native shell around the same Rails views.
+- Rails serves a path configuration that tells the app which URLs open as modal sheets (forms, auth) and which replace the back stack (onboarding).
+- Requests from the native app are detected by user agent, so layouts can adapt and the browser-version check is skipped for the WebView.
+- On the web, the app is also an installable PWA, with a service worker that receives push notifications.
+
+**Where to look:** [`app/controllers/path_configuration_controller.rb`](app/controllers/path_configuration_controller.rb), [`app/controllers/concerns/turbo_native.rb`](app/controllers/concerns/turbo_native.rb), [spens-android](https://github.com/daviddossou/spens-android)
+
+### Statement import with a replayable AI read
+
+**Problem:** many users have no bank export, only screenshots or PDFs of mobile-money histories.
+
+**Approach:**
+- Each capture is read in a background job by a Claude vision model using tool use. The raw output, the token usage and the duration are stored as they are.
+- The app's own rules then classify the lines, flag duplicates and pick categories, reusing the quick-add parser. Because the rules run after the read, a stored read can be processed again without a new model call.
+- A save can be undone.
+- A recurring job deletes uploaded captures after 90 days.
+
+**Where to look:** [`app/services/statement_imports/`](app/services/statement_imports/), [`app/jobs/statement_imports/`](app/jobs/statement_imports/)
+
+### Background jobs and recurring work
+
+**Approach:**
+- Network calls and slow work run off the request thread: Meta and Brevo sync, welcome emails, statement reads, and quick-entry learning.
+- In production, Solid Queue runs inside Puma, so the app needs no separate worker or Redis. Recurring jobs send the hourly reminder dispatch (each member gets it at their own local hour), purge old captures, and clean up finished jobs.
+
+**Where to look:** [`config/recurring.yml`](config/recurring.yml), [`app/jobs/`](app/jobs/), [`app/services/reminders/`](app/services/reminders/)
+
+### Privacy-aware marketing tracking
+
+**Problem:** measure ad campaigns without sending events before consent or leaking personal or financial data.
+
+**Approach:**
+- Every Meta event, whether sent from the browser or from the server, is gated on a marketing-consent cookie.
+- Event IDs are generated on the server and shared by the Pixel and the Conversions API call, so Meta deduplicates them. The browser beacon names which pending event fired, but never supplies the ID.
+- Email, phone, user ID and country are normalized and SHA-256 hashed. No financial data enters the payload.
+- Sends go through a background job, and a Meta outage never raises in a user-facing flow.
+
+**Where to look:** [`app/controllers/concerns/meta_tracking.rb`](app/controllers/concerns/meta_tracking.rb), [`app/services/meta.rb`](app/services/meta.rb), [`app/controllers/meta_events_controller.rb`](app/controllers/meta_events_controller.rb)
+
+### Other structure worth a look
+
+- **Form objects** ([`app/forms/`](app/forms/)) keep validation and multi-model persistence out of controllers.
+- **Service objects** ([`app/services/`](app/services/)) hold business logic.
+- **ViewComponent** ([`app/components/`](app/components/)) is used for all UI primitives. Every component has a preview at `/rails/view_components`.
+- **i18n**: routes are scoped by locale (`/fr/...`, `/en/...`), with locale files in `config/locales/en` and `config/locales/fr`.
+- **Deploy-time tasks**: one-off data tasks run after each deploy through `release:run_after`, instead of backfilling inside migrations.
+
+## Tests
+
+- **3,148 RSpec examples** in 277 spec files: models, form objects, services, jobs, mailers, request specs, ViewComponent specs, middleware and rake tasks. There are no browser-driven system specs.
+- **94 Vitest tests** (31 files) for Stimulus controllers and JS helpers, run in jsdom.
+- FactoryBot factories live in [`spec/factories/`](spec/factories/), and shared examples and helpers in [`spec/support/`](spec/support/).
+- External APIs (Anthropic, Meta, Brevo, PostHog) are disabled or stubbed in tests, so the suite never makes network calls.
+- CI runs RSpec, Vitest, RuboCop, Brakeman and `importmap audit` on every pull request.
+
+Commands are in [Getting started](#getting-started).
+
+## Getting started
 
 ### Prerequisites
 
-- Docker and Docker Compose
-- Node.js 20.19+ (Node 22 is configured in `.nvmrc`) for JavaScript specs
-- ngrok account (optional, for tunneling)
+- Docker with Docker Compose
+- Node.js 22 (see `.nvmrc`), only for the JavaScript tests
 
-### Setup
+No credentials are needed to run the app locally. Anthropic, Meta, Brevo, PostHog, web push and Turnstile all stay off when their keys are absent, and quick add then runs on rules only.
+
+### Run the app
 
 ```bash
-# Copy environment template
+git clone https://github.com/daviddossou/spens.git
+cd spens
 cp .env.example .env
-
-# Run automated setup (builds containers, creates database, runs seeds)
-./bin/docker-setup
-
-# Start all services
 ./bin/docker-manage up
 ```
 
-The app is available at http://localhost:3002 (the container's port 3000 is mapped to 3002 on the host).
+On boot, the `web` container installs gems, prepares and seeds the database, builds Tailwind and starts Rails. The app is then available at **http://localhost:3002**.
 
-### Essential Commands
+To sign in, create an account and open **http://localhost:3002/letter_opener** to read the one-time code. In development, emails are captured there and not sent.
+
+`.env.example` lists the local variables. `NGROK_AUTHTOKEN` is only needed for the optional ngrok tunnel. To try the AI fallback locally, add `ANTHROPIC_API_KEY=<your-key>` to `.env`.
+
+### Run the tests
+
+With the containers running:
+
+```bash
+# First time only: create the test database
+docker compose exec -e RAILS_ENV=test \
+  -e DATABASE_URL=postgresql://postgres:password@db:5432/spens_test \
+  web bin/rails db:test:prepare
+
+# Ruby specs
+./bin/docker-manage test
+./bin/docker-manage test spec/services/quick_entry   # one folder or file
+
+# JavaScript specs (Node 22)
+npm ci
+npm run test:javascript
+```
+
+### Other useful commands
 
 | Command | Purpose |
-|---------|---------|
-| `./bin/docker-manage up` | Start all services |
-| `./bin/docker-manage down` | Stop all services |
+|---|---|
 | `./bin/docker-manage console` | Rails console |
-| `./bin/docker-manage test` | Run all tests |
-| `./bin/docker-manage test spec/models/user_spec.rb` | Run specific test |
-| `./bin/docker-manage rubocop` | Check code style |
-| `./bin/docker-manage rubocop-fix` | Auto-fix style issues |
-| `./bin/docker-manage logs` | View web logs |
-| `./bin/docker-manage shell` | Container bash shell |
-| `./bin/docker-manage migrate` | Run database migrations |
-| `./bin/docker-manage reset` | Drop, create, migrate, seed database |
-| `./bin/docker-manage build` | Rebuild Docker containers |
-| `./bin/docker-manage clean` | Clean up containers and volumes |
-
-### Testing
-
-```bash
-# Run all specs
-./bin/docker-manage test
-
-# Run a specific file or directory
-./bin/docker-manage test spec/models/user_spec.rb
-./bin/docker-manage test spec/controllers/
-
-# Run a specific line
-./bin/docker-manage test spec/models/user_spec.rb:25
-
-# Verbose + fail-fast mode
-./bin/docker-manage test-watch
-
-# Full backtrace debugging
-./bin/docker-manage test-debug
-
-# Run Stimulus controller specs (or keep them running in watch mode)
-npm run test:javascript
-npm run test:javascript:watch
-```
-
-### Component Previews
-
-Every ViewComponent has a preview, served by the development server with no extra tooling:
-
-- Index of all previews: http://localhost:3002/rails/view_components
-- One variant: `http://localhost:3002/rails/view_components/<component path>/<variant>`, e.g. http://localhost:3002/rails/view_components/debts/hero_component/default
-
-Previews live in `spec/components/previews/`, one class per component and one method per variant, and render without database rows. Components that read the current space (amounts, currency) go through `PreviewSpace` (`spec/components/previews/preview_space.rb`) or the shared `shared/space_context` template.
-
-### Code Quality
-
-```bash
-# Check style
-./bin/docker-manage rubocop
-
-# Auto-fix safe issues
-./bin/docker-manage rubocop-fix
-
-# Auto-fix all issues (including unsafe — use with caution)
-./bin/docker-manage rubocop-fix-all
-```
-
----
+| `./bin/docker-manage migrate` | Run migrations |
+| `./bin/docker-manage rubocop` | Lint |
+| `./bin/docker-manage logs` | Follow web logs |
+| `./bin/docker-manage down` | Stop everything |
 
 ## Deployment
 
-Deployed to production with [Kamal 2](https://kamal-deploy.org/) using kamal-proxy for automatic SSL via Let's Encrypt.
+- **CI/CD:** GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the tests, lint and security scans on every pull request. On a merge to `main`, once every job is green, it deploys with Kamal. The deploy is skipped if `main` has already moved on, so an older commit never overwrites a newer one. After the deploy, CI runs the post-deploy data tasks.
+- **Runtime:**
+  - A single Docker image built from the production [`Dockerfile`](Dockerfile) and pushed to GitHub Container Registry.
+  - Thruster in front of Puma, with Solid Queue running inside Puma.
+  - kamal-proxy for TLS.
+  - PostgreSQL 16 as a Kamal accessory.
+- **Secrets** come from Rails encrypted credentials and CI secrets, never from the repo. [`.kamal/secrets`](.kamal/secrets) only reads environment variables, and the server address and SSH user are read from the environment too (`SPENS_SERVER_IP`, `SPENS_SSH_USER`).
 
-### Production Architecture
+Configuration: [`config/deploy.yml`](config/deploy.yml).
 
-- **Reverse proxy**: kamal-proxy (Let's Encrypt SSL)
-- **App server**: Thruster → Puma (inside Docker)
-- **Database**: PostgreSQL 16 (Kamal accessory on same server)
-- **Jobs**: Solid Queue (runs inside Puma process)
-- **Cache / Cable**: Solid Cache + Solid Cable (PostgreSQL-backed)
-- **Registry**: GitHub Container Registry (ghcr.io)
-- **Email**: Brevo SMTP
+## Author
 
-### Security
-
-These files are **gitignored** and never committed:
-
-| File | Purpose |
-|------|---------|
-| `config/credentials/production.key` | Decrypts production credentials |
-| `config/credentials/development.key` | Decrypts development credentials |
-| `config/master.key` | Global master key |
-
-`.kamal/secrets` is committed but contains **no raw secrets** — it only reads from environment variables and the gitignored key file. Without the key and env vars, no one can deploy.
-
-### Deploy Your Own Instance
-
-If you fork this repo:
-
-#### 1. Generate credentials
-
-```bash
-rm config/credentials/production.yml.enc
-EDITOR="code --wait" bin/rails credentials:edit --environment production
-
-# Add your SMTP credentials:
-# brevo:
-#   smtp_username: your-email@example.com
-#   smtp_password: your-smtp-api-key
-```
-
-#### 2. Update `config/deploy.yml`
-
-```yaml
-image: ghcr.io/YOUR_GITHUB_USERNAME/spens
-
-servers:
-  web:
-    - YOUR_SERVER_IP
-
-proxy:
-  ssl: true
-  host: YOUR_DOMAIN
-
-registry:
-  server: ghcr.io
-  username: YOUR_GITHUB_USERNAME
-
-ssh:
-  user: YOUR_SSH_USER
-
-accessories:
-  db:
-    host: YOUR_SERVER_IP
-```
-
-#### 3. Create a GitHub Personal Access Token
-
-Go to https://github.com/settings/tokens → classic token with scopes `write:packages`, `read:packages`, `delete:packages`. Set to **no expiration**.
-
-#### 4. Set environment variables
-
-```bash
-# Add to ~/.zshrc or ~/.bashrc
-export KAMAL_REGISTRY_PASSWORD="ghp_your_token_here"
-export SPENS_DATABASE_PASSWORD="$(openssl rand -hex 32)"
-```
-
-#### 5. Configure DNS
-
-Add an A record for your domain pointing to your server IP.
-
-#### 6. Deploy
-
-```bash
-# First time (boots database + deploys app)
-bin/kamal setup
-
-# Subsequent deploys
-bin/kamal deploy
-```
-
-### Kamal Commands
-
-| Command | Purpose |
-|---------|---------|
-| `bin/kamal setup` | First-time deployment |
-| `bin/kamal deploy` | Deploy latest code |
-| `bin/kamal console` | Rails console on production |
-| `bin/kamal shell` | Bash shell in production container |
-| `bin/kamal logs` | Tail production logs |
-| `bin/kamal dbc` | Database console |
-| `bin/kamal app details` | Running container details |
-| `bin/kamal accessory details db` | Database status |
-| `bin/kamal accessory reboot db` | Restart database |
-| `bin/kamal rollback VERSION` | Roll back to previous version |
-
----
-
-## License
-
-This project is open source.
+Built and maintained by David Dossou — [djidenou.com](https://djidenou.com)
