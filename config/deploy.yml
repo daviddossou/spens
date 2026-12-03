@@ -2,9 +2,10 @@ service: spens
 
 image: daviddossou/spens
 
+# Server address and SSH user come from the environment (GitHub secrets in CI).
 servers:
   web:
-    - 46.62.157.51
+    - <%= ENV.fetch("SPENS_SERVER_IP") %>
 
 proxy:
   ssl: true
@@ -42,12 +43,12 @@ builder:
   arch: amd64
 
 ssh:
-  user: david
+  user: <%= ENV.fetch("SPENS_SSH_USER") %>
 
 accessories:
   db:
     image: postgres:16
-    host: 46.62.157.51
+    host: <%= ENV.fetch("SPENS_SERVER_IP") %>
     port: "127.0.0.1:5432:5432"
     env:
       clear:

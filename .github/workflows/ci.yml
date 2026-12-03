@@ -127,6 +127,8 @@ jobs:
       KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
       RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
       SPENS_DATABASE_PASSWORD: ${{ secrets.SPENS_DATABASE_PASSWORD }}
+      SPENS_SERVER_IP: ${{ secrets.SPENS_SERVER_IP }}
+      SPENS_SSH_USER: ${{ secrets.SPENS_SSH_USER }}
 
     steps:
       - name: Checkout code
@@ -175,8 +177,8 @@ jobs:
           # box is reprovisioned, which otherwise wedges net-ssh with a
           # HostKeyMismatch. Drop any stale entry, then pin the ed25519 key so a
           # single, verifiable host-key algorithm is negotiated.
-          ssh-keygen -R 46.62.157.51 2>/dev/null || true
-          ssh-keyscan -t ed25519 46.62.157.51 >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keygen -R "$SPENS_SERVER_IP" 2>/dev/null || true
+          ssh-keyscan -t ed25519 "$SPENS_SERVER_IP" >> ~/.ssh/known_hosts 2>/dev/null
           # Materialize the gitignored production key file from the secret so
           # .kamal/secrets can read it (no trailing newline).
           mkdir -p config/credentials
