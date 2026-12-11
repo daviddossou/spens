@@ -89,6 +89,8 @@ en:
       destroy_taxonomy_node: "Deleted taxonomy node"
       grant_admin: "Granted admin"
       revoke_admin: "Revoked admin"
+      mark_internal: "Marked as internal"
+      unmark_internal: "Unmarked as internal"
     pagination:
       prev: "Previous"
       next: "Next"
@@ -179,6 +181,12 @@ en:
       granted: "Admin access granted."
       revoked: "Admin access removed."
       cannot_revoke_self: "You can't remove your own admin access."
+      internal: "internal"
+      mark_internal: "Mark as internal"
+      unmark_internal: "Not internal"
+      confirm_internal: "Mark this team or test account as internal? It will be left out of the admin metrics."
+      marked_internal: "Marked as internal: left out of the metrics."
+      unmarked_internal: "No longer internal: counted in the metrics again."
     spaces:
       title: "Spaces"
       search: "Search by name…"

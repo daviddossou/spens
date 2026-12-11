@@ -11,7 +11,7 @@ RSpec.describe "Admin impersonation", type: :request do
   before { sign_in admin, scope: :user }
 
   it "starts impersonating a regular user and logs it" do
-    expect { post impersonate_admin_user_path(id: target.id) }
+    expect { post admin_user_impersonation_path(user_id: target.id) }
       .to change(AdminAuditLog, :count).by(1)
 
     expect(response).to redirect_to(root_path)
@@ -19,7 +19,7 @@ RSpec.describe "Admin impersonation", type: :request do
   end
 
   it "shows the banner and blocks the admin area while impersonating" do
-    post impersonate_admin_user_path(id: target.id)
+    post admin_user_impersonation_path(user_id: target.id)
 
     get dashboard_path
     expect(response.body).to include("impersonation-banner")
@@ -31,12 +31,12 @@ RSpec.describe "Admin impersonation", type: :request do
   it "refuses to impersonate another admin" do
     other_admin = create(:user, :admin)
 
-    expect { post impersonate_admin_user_path(id: other_admin.id) }.not_to change(AdminAuditLog, :count)
+    expect { post admin_user_impersonation_path(user_id: other_admin.id) }.not_to change(AdminAuditLog, :count)
     expect(response).to redirect_to(admin_user_path(id: other_admin.id))
   end
 
   it "stops impersonating, restores the admin, and logs it" do
-    post impersonate_admin_user_path(id: target.id)
+    post admin_user_impersonation_path(user_id: target.id)
 
     expect { delete stop_impersonating_path }
       .to change { AdminAuditLog.where(action: "impersonate_stop").count }.by(1)

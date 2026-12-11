@@ -24,7 +24,7 @@ RSpec.describe "Analytics tracking", type: :request do
 
   it "sends nothing while an admin impersonates" do
     sign_in create(:user, :admin), scope: :user
-    post impersonate_admin_user_path(id: user.id)
+    post admin_user_impersonation_path(user_id: user.id)
 
     get dashboard_path
     expect(client).not_to have_received(:capture).with(hash_including(distinct_id: "user_#{user.id}"))
@@ -61,7 +61,7 @@ RSpec.describe "Analytics tracking", type: :request do
 
     it "skips pages seen while an admin impersonates" do
       sign_in create(:user, :admin), scope: :user
-      post impersonate_admin_user_path(id: user.id)
+      post admin_user_impersonation_path(user_id: user.id)
 
       get dashboard_path
 

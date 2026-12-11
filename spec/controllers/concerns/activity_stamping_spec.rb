@@ -43,7 +43,7 @@ RSpec.describe ActivityStamping, type: :request do
   it "leaves the impersonated user untouched" do
     admin = create(:user, admin: true)
     sign_in admin, scope: :user
-    post impersonate_admin_user_path(id: user.id)
+    post admin_user_impersonation_path(user_id: user.id)
 
     get dashboard_path
 

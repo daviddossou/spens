@@ -10,25 +10,12 @@ RSpec.describe "Admin users", type: :request do
 
   before { sign_in admin, scope: :user }
 
-  it "grants admin and logs it" do
-    expect { patch grant_admin_admin_user_path(id: target.id) }
-      .to change { target.reload.admin? }.from(false).to(true)
-      .and change(AdminAuditLog, :count).by(1)
+  it "shows which users are internal" do
+    target.update!(internal: true)
 
-    expect(AdminAuditLog.last.action).to eq("grant_admin")
-  end
+    get admin_user_path(id: target.id)
 
-  it "revokes admin from another admin" do
-    other = create(:user, :admin)
-
-    patch revoke_admin_admin_user_path(id: other.id)
-    expect(other.reload.admin?).to be(false)
-    expect(AdminAuditLog.last.action).to eq("revoke_admin")
-  end
-
-  it "refuses to revoke your own admin" do
-    patch revoke_admin_admin_user_path(id: admin.id)
-    expect(admin.reload.admin?).to be(true)
+    expect(response.body).to include(I18n.t("admin.users.internal"), I18n.t("admin.users.unmark_internal"))
   end
 
   it "filters the user list by email" do

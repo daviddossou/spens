@@ -33,6 +33,7 @@ class AdminAuditLog < ApplicationRecord
     create_taxonomy_node update_taxonomy_node activate_taxonomy_node
     deactivate_taxonomy_node destroy_taxonomy_node
     grant_admin revoke_admin
+    mark_internal unmark_internal
   ].freeze
 
   # UUID primary key → order by time, not the random id, so .first/.last/.recent are chronological.

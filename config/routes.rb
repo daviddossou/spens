@@ -160,10 +160,10 @@ Rails.application.routes.draw do
       resource :taxonomy_export, only: :show, defaults: { format: :json }
 
       resources :users, only: [ :index, :show ] do
-        member do
-          post :impersonate
-          patch :grant_admin
-          patch :revoke_admin
+        scope module: :users do
+          resource :impersonation, only: :create
+          resource :admin_role, only: [ :create, :destroy ]
+          resource :internal_flag, only: [ :create, :destroy ]
         end
       end
 
