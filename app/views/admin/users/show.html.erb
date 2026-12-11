@@ -12,25 +12,25 @@
     </div>
     <div class="admin-actions">
       <% if @user.internal? %>
-        <%= button_to t("admin.users.unmark_internal"), unmark_internal_admin_user_path(id: @user.id),
-              method: :patch, class: "admin-btn" %>
+        <%= button_to t("admin.users.unmark_internal"), admin_user_internal_flag_path(user_id: @user.id),
+              method: :delete, class: "admin-btn" %>
       <% else %>
-        <%= button_to t("admin.users.mark_internal"), mark_internal_admin_user_path(id: @user.id),
-              method: :patch, class: "admin-btn",
+        <%= button_to t("admin.users.mark_internal"), admin_user_internal_flag_path(user_id: @user.id),
+              method: :post, class: "admin-btn",
               form: { data: { turbo_confirm: t("admin.users.confirm_internal") } } %>
       <% end %>
       <% unless @user.admin? %>
-        <%= button_to t("admin.users.impersonate"), impersonate_admin_user_path(id: @user.id),
+        <%= button_to t("admin.users.impersonate"), admin_user_impersonation_path(user_id: @user.id),
               method: :post, class: "admin-btn admin-btn--primary",
               form: { data: { turbo_confirm: t("admin.users.confirm_impersonate") } } %>
       <% end %>
       <% if @user.admin? %>
-        <%= button_to t("admin.users.revoke_admin"), revoke_admin_admin_user_path(id: @user.id),
-              method: :patch, class: "admin-btn",
+        <%= button_to t("admin.users.revoke_admin"), admin_user_admin_role_path(user_id: @user.id),
+              method: :delete, class: "admin-btn",
               form: { data: { turbo_confirm: t("admin.users.confirm_revoke") } } %>
       <% else %>
-        <%= button_to t("admin.users.grant_admin"), grant_admin_admin_user_path(id: @user.id),
-              method: :patch, class: "admin-btn",
+        <%= button_to t("admin.users.grant_admin"), admin_user_admin_role_path(user_id: @user.id),
+              method: :post, class: "admin-btn",
               form: { data: { turbo_confirm: t("admin.users.confirm_grant") } } %>
       <% end %>
     </div>
