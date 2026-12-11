@@ -164,6 +164,8 @@ Rails.application.routes.draw do
           post :impersonate
           patch :grant_admin
           patch :revoke_admin
+          patch :mark_internal
+          patch :unmark_internal
         end
       end
 

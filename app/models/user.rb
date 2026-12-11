@@ -11,6 +11,7 @@
 #  email                              :string           default(""), not null, indexed
 #  encrypted_password                 :string           default(""), not null
 #  first_name                         :string
+#  internal                           :boolean          default(FALSE), not null
 #  last_active_at                     :datetime
 #  last_name                          :string
 #  last_sign_in_at                    :datetime
@@ -66,6 +67,11 @@ class User < ApplicationRecord
   # Last name is optional; it can be filled later in the profile settings.
   validates :first_name, presence: true
   validates :phone_number, format: { with: /\A[\+]?[1-9]?[0-9]{7,15}\z/, message: "must be a valid phone number" }, allow_blank: true
+
+  ##
+  # Scopes
+  # Real users only: team and test accounts are flagged internal and kept out of admin metrics.
+  scope :external, -> { where(internal: false) }
 
   ##
   # Instance Methods

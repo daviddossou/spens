@@ -31,6 +31,31 @@ RSpec.describe "Admin users", type: :request do
     expect(admin.reload.admin?).to be(true)
   end
 
+  it "marks a user as internal and logs it" do
+    expect { patch mark_internal_admin_user_path(id: target.id) }
+      .to change { target.reload.internal? }.from(false).to(true)
+
+    expect(AdminAuditLog.last).to have_attributes(action: "mark_internal", target_id: target.id)
+    expect(response).to redirect_to(admin_user_path(id: target.id))
+  end
+
+  it "counts an internal user again once unmarked, and logs it" do
+    target.update!(internal: true)
+
+    patch unmark_internal_admin_user_path(id: target.id)
+
+    expect(target.reload.internal?).to be(false)
+    expect(AdminAuditLog.last.action).to eq("unmark_internal")
+  end
+
+  it "shows which users are internal" do
+    target.update!(internal: true)
+
+    get admin_user_path(id: target.id)
+
+    expect(response.body).to include(I18n.t("admin.users.internal"), I18n.t("admin.users.unmark_internal"))
+  end
+
   it "filters the user list by email" do
     create(:user, email: "needle@example.com")
     get admin_users_path(q: "needle")

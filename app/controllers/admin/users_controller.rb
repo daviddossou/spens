@@ -2,7 +2,7 @@
 
 module Admin
   class UsersController < BaseController
-    before_action :set_user, only: %i[show impersonate grant_admin revoke_admin]
+    before_action :set_user, only: %i[show impersonate grant_admin revoke_admin mark_internal unmark_internal]
 
     def index
       scope = User.includes(:memberships).order(created_at: :desc)
@@ -45,6 +45,19 @@ module Admin
         record_admin_action("revoke_admin", target: @user)
         redirect_to admin_user_path(id: @user.id), notice: t("admin.users.revoked")
       end
+    end
+
+    # Team and test accounts: kept out of the admin metrics.
+    def mark_internal
+      @user.update!(internal: true)
+      record_admin_action("mark_internal", target: @user)
+      redirect_to admin_user_path(id: @user.id), notice: t("admin.users.marked_internal")
+    end
+
+    def unmark_internal
+      @user.update!(internal: false)
+      record_admin_action("unmark_internal", target: @user)
+      redirect_to admin_user_path(id: @user.id), notice: t("admin.users.unmarked_internal")
     end
 
     private

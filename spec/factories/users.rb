@@ -11,6 +11,7 @@
 #  email                              :string           default(""), not null, indexed
 #  encrypted_password                 :string           default(""), not null
 #  first_name                         :string
+#  internal                           :boolean          default(FALSE), not null
 #  last_active_at                     :datetime
 #  last_name                          :string
 #  last_sign_in_at                    :datetime

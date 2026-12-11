@@ -89,6 +89,8 @@ fr:
       destroy_taxonomy_node: "Nœud de taxonomie supprimé"
       grant_admin: "Admin accordé"
       revoke_admin: "Admin retiré"
+      mark_internal: "Marqué comme interne"
+      unmark_internal: "N'est plus interne"
     pagination:
       prev: "Précédent"
       next: "Suivant"
@@ -179,6 +181,12 @@ fr:
       granted: "Accès admin accordé."
       revoked: "Accès admin retiré."
       cannot_revoke_self: "Vous ne pouvez pas retirer votre propre accès admin."
+      internal: "interne"
+      mark_internal: "Marquer comme interne"
+      unmark_internal: "Pas interne"
+      confirm_internal: "Marquer ce compte d'équipe ou de test comme interne ? Il sera exclu des statistiques de l'admin."
+      marked_internal: "Marqué comme interne : exclu des statistiques."
+      unmarked_internal: "N'est plus interne : de nouveau compté dans les statistiques."
     spaces:
       title: "Espaces"
       search: "Rechercher par nom…"

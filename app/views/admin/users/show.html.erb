@@ -7,9 +7,18 @@
       <p class="admin-page__subtitle">
         <%= [ @user.first_name, @user.last_name ].compact_blank.join(" ") %>
         <%= admin_badge(@user.admin? ? "admin" : "user", tone: @user.admin? ? :info : :neutral) %>
+        <% if @user.internal? %><%= admin_badge(t("admin.users.internal")) %><% end %>
       </p>
     </div>
     <div class="admin-actions">
+      <% if @user.internal? %>
+        <%= button_to t("admin.users.unmark_internal"), unmark_internal_admin_user_path(id: @user.id),
+              method: :patch, class: "admin-btn" %>
+      <% else %>
+        <%= button_to t("admin.users.mark_internal"), mark_internal_admin_user_path(id: @user.id),
+              method: :patch, class: "admin-btn",
+              form: { data: { turbo_confirm: t("admin.users.confirm_internal") } } %>
+      <% end %>
       <% unless @user.admin? %>
         <%= button_to t("admin.users.impersonate"), impersonate_admin_user_path(id: @user.id),
               method: :post, class: "admin-btn admin-btn--primary",

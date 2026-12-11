@@ -11,6 +11,7 @@
 #  email                              :string           default(""), not null, indexed
 #  encrypted_password                 :string           default(""), not null
 #  first_name                         :string
+#  internal                           :boolean          default(FALSE), not null
 #  last_active_at                     :datetime
 #  last_name                          :string
 #  last_sign_in_at                    :datetime
@@ -179,6 +180,15 @@ RSpec.describe User, type: :model do
     it { is_expected.to have_many(:transaction_types).through(:spaces) }
     it { is_expected.to have_many(:transactions).through(:spaces) }
     it { is_expected.to have_many(:debts).through(:spaces) }
+  end
+
+  describe ".external" do
+    it "leaves out internal accounts" do
+      real = create(:user)
+      create(:user, internal: true)
+
+      expect(described_class.external).to contain_exactly(real)
+    end
   end
 
   describe "OTP validity configuration" do
