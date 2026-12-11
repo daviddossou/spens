@@ -7,7 +7,7 @@ en:
     time_ago: "%{time} ago"
     not_authorized: "You don't have access to the admin area."
     nav:
-      dashboard: "Dashboard"
+      dashboard: "Pulse"
       users: "Users"
       errors: "Errors"
       audit: "Audit log"
@@ -70,12 +70,6 @@ en:
       transfer: "Transfer"
       debt_in: "Debt (borrowed)"
       debt_out: "Debt (lent)"
-    counts:
-      users: "Users"
-      spaces: "Spaces"
-      transactions: "Transactions"
-      accounts: "Accounts"
-      debts: "Debts"
     actions:
       impersonate_start: "Started impersonating"
       impersonate_stop: "Stopped impersonating"
@@ -102,18 +96,150 @@ en:
       prev: "Previous"
       next: "Next"
       page: "Page %{n}"
-    dashboard:
-      title: "Dashboard"
-      inbox_summary: "%{corrections} corrections and %{candidates} candidates waiting for you."
-      inbox_corrections: "Corrections inbox"
-      view_all_corrections: "View all %{count} corrections"
-      system: "System"
-      attempts_total: "Attempts"
-      vocabulary: "Learned vocabulary"
-      top_candidates: "Top candidates to review"
+    pulse:
+      title: "Pulse"
+      internal_excluded: "internal accounts left out"
+      internal_included: "internal accounts included"
+      include_internal: "Include internal accounts"
+      exclude_internal: "Leave out internal accounts"
+      visitor: "A visitor"
+      platforms:
+        native: "App"
+        web: "Web"
+      now:
+        title: "Here right now"
+        caption:
+          one: "person active in the last 15 minutes"
+          other: "people active in the last 15 minutes"
+        empty: "Nobody in the last 15 minutes."
+      today:
+        title: "Today so far"
+        hint: "compared with the average of the past %{days} days at the same hour"
+        metrics:
+          active_people: "Active people"
+          sign_ups: "Sign-ups"
+          transactions: "Transactions added"
+          quick_add_kept: "Quick-add kept as parsed"
+          statement_imports: "Statement imports"
+      trend:
+        none: "no data yet"
+        same: "≈ average %{average}"
+        up: "↑ %{diff} vs %{average}"
+        down: "↓ %{diff} vs %{average}"
+      daily:
+        title: "Active people per day"
+        hint: "last %{days} days · peak %{peak}"
+        summary: "Active people per day over the last %{days} days: peak %{peak}, %{today} today."
+        bar: "%{date}: %{count}"
+        today: "Today"
+      funnel:
+        title: "Sign-ups of the last %{days} days"
+        posthog: "Full funnel in PostHog ↗"
+        steps:
+          signed_up: "Signed up"
+          confirmed: "Confirmed their e-mail"
+          onboarded: "Finished onboarding"
+          first_account: "Added a first account"
+          first_transaction: "Added a first transaction"
+          came_back: "Came back another day"
+      feed:
+        title: "What's happening"
+        filter: "Filter the activity"
+        empty: "Nothing yet."
+        filters:
+          all: "All"
+          sign_ups: "Sign-ups"
+          money: "Money actions"
+          problems: "Problems"
+      follow_ups:
+        title: "Worth a follow-up"
+        stuck_in_onboarding:
+          title: "Stuck in onboarding"
+          hint: "Signed up in the last 30 days, started more than 2 days ago"
+        no_transaction:
+          title: "No transaction yet"
+          hint: "Signed up in the last 30 days"
+        gone_quiet:
+          title: "Gone quiet"
+          hint: "Used the app before, nothing in 14 days"
+      health:
+        title: "System"
+        not_tracked: "Not tracked here"
+        app_errors:
+          label: "New app errors, 24 h"
+          value:
+            one: "%{count} new"
+            other: "%{count} new"
+        failed_jobs:
+          label: "Failed background jobs"
+          value:
+            one: "%{count} failed"
+            other: "%{count} failed"
+        failed_imports:
+          label: "Failed statement imports, 7 days"
+          value:
+            one: "%{count} failed"
+            other: "%{count} failed"
+        bot_check:
+          label: "Bot check, today"
+          value: "%{blocked} blocked · %{signed_up} sign-ups"
+    activity:
+      events:
+        app_opened: "opened the app"
+        user_signed_up: "signed up"
+        user_signed_in: "signed in"
+        email_confirmed: "confirmed their e-mail"
+        onboarding_completed: "finished onboarding"
+        onboarding_step_failed: "hit an error during onboarding"
+        invitation_accepted: "joined a shared space"
+        transaction_created: "added a transaction"
+        transaction_created_quick_add: "added a transaction with quick-add"
+        transaction_updated: "edited a transaction"
+        transaction_deleted: "deleted a transaction"
+        quick_entry_resolved:
+          kept: "kept a quick-add as parsed"
+          edited: "corrected a quick-add"
+          deleted: "deleted a quick-add"
+          other: "left a quick-add unanswered"
+        statement_import_started: "started a statement import"
+        statement_import_saved:
+          one: "saved a statement import (%{count} line)"
+          other: "saved a statement import (%{count} lines)"
+        statement_import_undone: "undid a statement import"
+        statement_import_rejected: "had a statement import refused"
+        statement_import_cancelled: "cancelled a statement import"
+        reminder_sent: "got the daily reminder"
+        lifecycle_email_opened: "opened an e-mail from Spens"
+        lifecycle_email_clicked: "clicked a link in an e-mail from Spens"
+        lifecycle_email_returned: "came back from an e-mail"
+        turnstile_failed: "was blocked by the bot check at sign-up"
+        account_deleted: "deleted their account"
+        milestone: "reached “%{milestone}”"
+        page_viewed: "was on %{page}"
+      milestones:
+        first_account: "first account"
+        first_transaction: "first transaction"
+        first_goal: "first goal"
+        first_saving: "first saving"
+        budget_complete: "complete budget"
+        month_2: "month 2"
+      pages:
+        home: "the home page"
+        transactions: "transactions"
+        budgets: "the budget"
+        budget_items: "the budget"
+        budget_entries: "the budget"
+        analytics: "analyses"
+        goals: "goals"
+        debts: "debts"
+        accounts: "accounts"
+        statement_imports: "a statement import"
+        onboarding: "onboarding"
+        users: "their profile"
+        reminders: "reminder settings"
+        spaces: "spaces"
+        admin: "the admin"
     vocab:
-      aliases: "Aliases"
-      keywords: "Keywords"
       alias: "Alias"
       keyword: "Keyword"
       type: "Type"

@@ -1,37 +1,21 @@
 # frozen_string_literal: true
 
 module Admin
-  # Admin home = the daily workbench inbox: pending corrections and the strongest candidates
-  # front and centre, system metrics demoted below.
+  # Pulse, the admin home: who is here, how today compares, how new people get on, what is
+  # happening and whether Spens is healthy. Internal accounts are left out unless asked.
   class DashboardController < BaseController
-    include CorrectionHints
-
-    INBOX_LIMIT = 5
-
     def show
-      @pending_corrections = QuickEntryAttempt.needs_review.includes(:user, :space)
-                                              .order(created_at: :desc).limit(INBOX_LIMIT)
-      @pending_corrections_count = QuickEntryAttempt.needs_review.count
-      @hints = @pending_corrections.index_with { |attempt| hint_for(attempt) }
+      @include_internal = params[:internal] == "1"
+      users = @include_internal ? User.all : User.external
+      now = Time.current
 
-      @top_candidates = (LearnedAlias.global.candidate.to_a + LearnedKeyword.global.candidate.to_a)
-        .sort_by { |row| -row.confirmations }
-        .first(8)
-
-      @vocab = {
-        aliases: LearnedAlias.group(:state).count,
-        keywords: LearnedKeyword.group(:state).count
-      }
-
-      @counts = {
-        users: User.count,
-        spaces: Space.count,
-        transactions: Transaction.count,
-        accounts: Account.count,
-        debts: Debt.count
-      }
-      @attempts_by_outcome = QuickEntryAttempt.group(:outcome).count
-      @attempts_total = @attempts_by_outcome.values.sum
+      @live = Pulse::LivePeople.new(users: users, now: now).call
+      @today = Pulse::Today.new(users: users, now: now).call
+      @daily_active = Pulse::DailyActive.new(users: users, now: now).call
+      @funnel = Pulse::SignupFunnel.new(users: users, now: now).call
+      @follow_ups = Pulse::FollowUps.new(users: users, now: now).call
+      @feed = Pulse::Feed.new(users: users, filter: params[:feed])
+      @health = Pulse::SystemHealth.new(now: now).call
     end
   end
 end
