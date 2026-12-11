@@ -52,6 +52,7 @@ class User < ApplicationRecord
   has_many :invitations, foreign_key: :invited_by_id, dependent: :destroy
   has_many :meta_conversions, dependent: :destroy
   has_many :activation_milestones, dependent: :destroy
+  has_many :activity_events, dependent: :delete_all
   has_many :statement_imports, dependent: :destroy
 
   ##

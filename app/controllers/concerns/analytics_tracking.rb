@@ -14,6 +14,7 @@ module AnalyticsTracking
     before_action :track_app_opened
     before_action :track_email_return
     after_action :capture_analytics_event
+    after_action :record_page_view
   end
 
   private
@@ -53,6 +54,16 @@ module AnalyticsTracking
     return unless respond_to?(:current_user, true) && current_user
 
     Analytics.track(current_user, "lifecycle_email_returned", email: session.delete(:email_return))
+  end
+
+  # Signed-in page loads, kept locally only (PostHog gets $pageview from the browser).
+  def record_page_view
+    return unless request.get? && request.format.html? && !request.xhr? && request.headers["Turbo-Frame"].blank?
+    return unless response.successful?
+    return unless respond_to?(:current_user, true) && current_user
+
+    Analytics.record_page_view(current_user, path: ActivityEvents::PagePath.call(request.path),
+                                             page: "#{controller_path}##{action_name}")
   end
 
   def capture_analytics_event

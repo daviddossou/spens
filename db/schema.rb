@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_150731) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_211401) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -64,6 +64,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_150731) do
     t.uuid "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "activity_events", id: :uuid, default: nil, force: :cascade do |t|
+    t.uuid "user_id"
+    t.uuid "space_id"
+    t.string "name", null: false
+    t.jsonb "properties", default: {}, null: false
+    t.string "platform"
+    t.string "origin", default: "live", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["name", "occurred_at"], name: "index_activity_events_on_name_and_occurred_at"
+    t.index ["occurred_at"], name: "index_activity_events_on_occurred_at"
+    t.index ["user_id", "occurred_at"], name: "index_activity_events_on_user_id_and_occurred_at"
   end
 
   create_table "admin_audit_logs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -462,6 +476,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_150731) do
   add_foreign_key "activation_milestones", "users"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "activity_events", "users"
   add_foreign_key "admin_audit_logs", "users", column: "admin_user_id"
   add_foreign_key "budget_entries", "budget_items"
   add_foreign_key "budget_entries", "spaces"

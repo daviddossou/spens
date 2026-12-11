@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# Thin wrapper around the PostHog client. No-ops when POSTHOG_API_KEY is unset and never
+# Thin wrapper around the PostHog client, keeping a local copy of each event in
+# activity_events for the admin. No-ops on PostHog when POSTHOG_API_KEY is unset and never
 # raises — analytics must not break a user-facing request.
 module Analytics
   module_function
@@ -28,7 +29,11 @@ module Analytics
   def track_at(time, user, event, properties = {})
     return if Context.muted
 
-    attrs = { distinct_id: distinct_id(user), event: event, properties: Context.properties.merge(properties) }
+    uuid = SecureRandom.uuid
+    properties = Context.properties.merge(properties)
+    record_locally(uuid, user, event, properties, time)
+
+    attrs = { uuid: uuid, distinct_id: distinct_id(user), event: event, properties: properties }
     attrs[:groups] = { space: Context.space_id } if Context.space_id
     attrs[:timestamp] = time if time
     client&.capture(attrs)
@@ -39,11 +44,33 @@ module Analytics
   # Backfilled event that a re-run must not duplicate: the uuid is derived from `key`, and
   # PostHog collapses events sharing uuid, timestamp, event and person.
   def track_once(key, time, user, event, properties = {})
-    client&.capture(distinct_id: distinct_id(user), event: event, timestamp: time,
-                    uuid: Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, "#{event}:#{key}"),
-                    properties: properties.merge(backfilled: true))
+    uuid = Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, "#{event}:#{key}")
+    properties = properties.merge(backfilled: true)
+    record_locally(uuid, user, event, properties, time)
+    client&.capture(distinct_id: distinct_id(user), event: event, timestamp: time, uuid: uuid, properties: properties)
   rescue StandardError => e
     Rails.logger.warn("[Analytics] track_once failed: #{e.message}")
+  end
+
+  # Local only: PostHog already gets page views from its browser snippet.
+  def record_page_view(user, path:, page:)
+    return if Context.muted
+
+    record_locally(SecureRandom.uuid, user, "page_viewed", Context.properties.merge(path: path, page: page))
+  end
+
+  # Copy in activity_events under the uuid PostHog gets too. A failure is reported, never
+  # raised: analytics must not break the request.
+  def record_locally(uuid, user, event, properties, time = nil)
+    return if user&.destroyed?
+
+    properties = properties.stringify_keys
+    ActivityEvent.insert({ id: uuid, user_id: user&.id, name: event, origin: "live",
+                           space_id: properties["space_id"], platform: properties["platform"],
+                           properties: properties.except("space_id", "platform"),
+                           occurred_at: time || Time.current })
+  rescue StandardError => e
+    Rails.error.report(e, handled: true, context: { activity_event: event })
   end
 
   def set_person(user, properties)
@@ -55,7 +82,9 @@ module Analytics
   # Server-side event with nobody signed in (a bot check failing at sign-up);
   # no person profile so PostHog does not grow an "anonymous" person.
   def track_anonymous(event, properties = {})
-    client&.capture(distinct_id: "anonymous", event: event,
+    uuid = SecureRandom.uuid
+    record_locally(uuid, nil, event, Context.properties.merge(properties))
+    client&.capture(uuid: uuid, distinct_id: "anonymous", event: event,
                     properties: Context.properties.merge(properties, "$process_person_profile" => false))
   rescue StandardError => e
     Rails.logger.warn("[Analytics] track_anonymous failed: #{e.message}")
