@@ -30,6 +30,45 @@ RSpec.describe "Analytics tracking", type: :request do
     expect(client).not_to have_received(:capture).with(hash_including(distinct_id: "user_#{user.id}"))
   end
 
+  describe "page views" do
+    let(:page_views) { ActivityEvent.where(name: "page_viewed") }
+
+    it "keeps a signed-in page load as its page, without ids or locale" do
+      sign_in user, scope: :user
+      account = create(:account, space: user.spaces.first)
+
+      get account_path(id: account.id, locale: :fr, tab: "history")
+
+      expect(page_views.sole).to have_attributes(user: user, platform: "web",
+                                                 properties: hash_including("path" => "/accounts/:id",
+                                                                            "page" => "accounts#show"))
+      expect(client).not_to have_received(:capture).with(hash_including(event: "page_viewed"))
+    end
+
+    it "skips Turbo frame loads" do
+      sign_in user, scope: :user
+
+      get dashboard_path, headers: { "Turbo-Frame" => "panel" }
+
+      expect(page_views).to be_empty
+    end
+
+    it "skips visitors" do
+      get root_path
+
+      expect(page_views).to be_empty
+    end
+
+    it "skips pages seen while an admin impersonates" do
+      sign_in create(:user, :admin), scope: :user
+      post impersonate_admin_user_path(id: user.id)
+
+      get dashboard_path
+
+      expect(page_views.where(user: user)).to be_empty
+    end
+  end
+
   it "asks the browser to forget the PostHog identity on sign-out" do
     sign_in user, scope: :user
 

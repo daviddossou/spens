@@ -173,6 +173,7 @@ RSpec.describe User, type: :model do
   describe "associations" do
     it { is_expected.to have_many(:owned_spaces).class_name("Space").dependent(:destroy) }
     it { is_expected.to have_many(:memberships).dependent(:destroy) }
+    it { is_expected.to have_many(:activity_events).dependent(:delete_all) }
     it { is_expected.to have_many(:spaces).through(:memberships) }
     it { is_expected.to have_many(:accounts).through(:spaces) }
     it { is_expected.to have_many(:transaction_types).through(:spaces) }

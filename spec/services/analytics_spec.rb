@@ -22,10 +22,80 @@ RSpec.describe Analytics do
     described_class.track(user, "transaction_created", source: "manual")
 
     expect(client).to have_received(:capture).with(
-      distinct_id: "user_#{user.id}", event: "transaction_created",
+      uuid: kind_of(String), distinct_id: "user_#{user.id}", event: "transaction_created",
       properties: { platform: "native", locale: "fr", space_id: space.id, source: "manual" },
       groups: { space: space.id }
     )
+  end
+
+  describe "local copy" do
+    it "keeps the event in activity_events under the uuid PostHog gets" do
+      Analytics::Context.platform = "native"
+      Analytics::Context.space_id = space.id
+
+      described_class.track(user, "transaction_created", source: "manual")
+
+      event = ActivityEvent.sole
+      expect(client).to have_received(:capture).with(hash_including(uuid: event.id))
+      expect(event).to have_attributes(user: user, name: "transaction_created", origin: "live",
+                                       space_id: space.id, platform: "native",
+                                       properties: { "source" => "manual" })
+    end
+
+    it "keeps it even when PostHog is not configured" do
+      allow(described_class).to receive(:client).and_return(nil)
+
+      described_class.track(user, "transaction_created")
+
+      expect(ActivityEvent.where(user: user, name: "transaction_created")).to exist
+    end
+
+    it "dates a backdated event at its own time" do
+      at = 3.days.ago.change(usec: 0)
+
+      described_class.track_at(at, user, "activation_first_goal")
+
+      expect(ActivityEvent.sole.occurred_at).to eq(at)
+    end
+
+    it "keeps a replayed backfill event once" do
+      2.times { described_class.track_once("k", 1.day.ago, user, "onboarding_goal_chosen", goal: "save") }
+
+      expect(ActivityEvent.where(name: "onboarding_goal_chosen").count).to eq(1)
+    end
+
+    it "keeps anonymous events without a user" do
+      described_class.track_anonymous("turnstile_failed", reason: "timeout")
+
+      expect(ActivityEvent.sole).to have_attributes(user_id: nil, name: "turnstile_failed")
+    end
+
+    it "keeps page views locally only" do
+      described_class.record_page_view(user, path: "/budgets/:id", page: "budgets#show")
+
+      expect(ActivityEvent.sole).to have_attributes(name: "page_viewed",
+                                                    properties: { "path" => "/budgets/:id", "page" => "budgets#show" })
+      expect(client).not_to have_received(:capture)
+    end
+
+    it "skips a user whose account was just deleted" do
+      user.destroy
+
+      described_class.track(user, "users/profile#destroy")
+
+      expect(ActivityEvent.count).to eq(0)
+      expect(client).to have_received(:capture)
+    end
+
+    it "reports a failed local write and still sends the event to PostHog" do
+      allow(ActivityEvent).to receive(:insert).and_raise(ActiveRecord::StatementInvalid, "boom")
+      allow(Rails.error).to receive(:report)
+
+      described_class.track(user, "transaction_created")
+
+      expect(Rails.error).to have_received(:report).with(kind_of(ActiveRecord::StatementInvalid), hash_including(handled: true))
+      expect(client).to have_received(:capture)
+    end
   end
 
   it "sends no group outside a space" do
@@ -50,8 +120,10 @@ RSpec.describe Analytics do
     Analytics::Context.muted = true
 
     described_class.track(user, "transaction_created")
+    described_class.record_page_view(user, path: "/", page: "dashboard#show")
 
     expect(client).not_to have_received(:capture)
+    expect(ActivityEvent.count).to eq(0)
   end
 
   it "backdates an event given a timestamp" do
