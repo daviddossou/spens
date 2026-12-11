@@ -63,3 +63,6 @@ PRODUCT.md
 /guide-spens-autonome.html
 /guide-spens.pdf
 /README-generer-le-pdf.md
+
+# Design handoffs and working material, one folder per topic under docs/ (kept local)
+/docs/*/
