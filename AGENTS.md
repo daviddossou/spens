@@ -7,8 +7,10 @@
 
 ## Commands
 
-- Run app commands through Docker (`docker compose exec`).
-- Take UI screenshots with `.impeccable/browser/shoot.mjs`, which gets past the OTP login.
+- Run app commands through Docker (`docker compose exec`). The app is served on the host port `docker compose port web 3000` prints, not 3000.
+- Take UI screenshots with `.impeccable/browser/shoot.mjs` (`shoot-desktop.mjs` for the admin), which gets past the OTP login. Set `SPENS_BASE` to the app's port.
+- Migrations re-annotate unrelated models and specs: restore those files (`git checkout`) so only the real change is committed.
+- RuboCop can't parse ERB: lint Ruby files only, and leave `db/schema.rb` out.
 - Test upgrades on the real prod image on an internal Docker network before deploying.
 
 ## Infrastructure
