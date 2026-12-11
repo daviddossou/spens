@@ -52,7 +52,7 @@
       <ul class="admin-pills">
         <% @spaces.each do |space| %>
           <li>
-            <%= link_to space.name, admin_space_path(id: space.id), class: "admin-pill" %>
+            <span class="admin-pill"><%= space.name %></span>
             <% if @owned_spaces.include?(space) %><span class="admin-pill__tag"><%= t("admin.users.owner") %></span><% end %>
           </li>
         <% end %>

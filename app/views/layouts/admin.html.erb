@@ -15,30 +15,45 @@
   </head>
 
   <body class="admin-body">
-    <header class="admin-topbar">
-      <div class="admin-topbar__inner">
-        <%= link_to "Spens Admin", admin_root_path, class: "admin-topbar__brand" %>
-        <nav class="admin-nav" aria-label="Admin">
-          <% admin_nav_groups.each_with_index do |group, i| %>
-            <% if i.positive? %><span class="admin-nav__sep" aria-hidden="true"></span><% end %>
-            <% group.each do |item| %>
-              <%= link_to item[:path],
-                    class: class_names("admin-nav__link", "admin-nav__link--active" => current_page?(item[:path])) do %>
-                <%= item[:label] %><% if item[:count].to_i.positive? %><span class="admin-nav__count"><%= item[:count] %></span><% end %>
-              <% end %>
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <div class="admin-sidebar__head">
+          <% if admin_teaching? %>
+            <%= link_to admin_root_path, class: "admin-sidebar__back" do %>
+              <span aria-hidden="true">←</span> <%= t("admin.nav.back_to_admin") %>
             <% end %>
+            <span class="admin-sidebar__brand"><%= t("admin.nav.teaching") %></span>
+            <span class="admin-sidebar__tagline"><%= t("admin.nav.teaching_tagline") %></span>
+          <% else %>
+            <%= link_to "Spens Admin", admin_root_path, class: "admin-sidebar__brand" %>
+          <% end %>
+        </div>
+
+        <nav class="admin-nav" aria-label="<%= admin_teaching? ? t("admin.nav.teaching") : "Admin" %>">
+          <% admin_nav_groups.each do |label, items| %>
+            <div class="admin-nav__group">
+              <p class="admin-nav__label"><%= label %></p>
+              <% items.each do |item| %>
+                <%= link_to item[:path], class: class_names("admin-nav__link", "admin-nav__link--active" => item[:active]),
+                      aria: { current: (item[:active] ? "page" : nil) } do %>
+                  <span><%= item[:label] %></span>
+                  <% if item[:count].to_i.positive? %><span class="admin-nav__count"><%= item[:count] %></span><% end %>
+                <% end %>
+              <% end %>
+            </div>
           <% end %>
         </nav>
-        <div class="admin-topbar__meta">
-          <span class="admin-topbar__email"><%= current_user.email %></span>
-          <%= link_to t("admin.nav.exit"), root_path, class: "admin-topbar__exit" %>
-        </div>
-      </div>
-    </header>
 
-    <main class="admin-main">
-      <%= render Ui::FlashMessageComponent.new(flash) %>
-      <%= yield %>
-    </main>
+        <div class="admin-sidebar__foot">
+          <span><%= t("admin.nav.signed_in_as", name: current_user.first_name) %></span>
+          <%= link_to t("admin.nav.exit"), root_path, class: "admin-sidebar__exit" %>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <%= render Ui::FlashMessageComponent.new(flash) %>
+        <%= yield %>
+      </main>
+    </div>
   </body>
 </html>

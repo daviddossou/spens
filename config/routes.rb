@@ -167,8 +167,6 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :spaces, only: [ :index, :show ]
-      resources :transactions, only: :index
       resources :quick_entry_attempts, only: :index
       resources :audit_logs, only: :index
     end

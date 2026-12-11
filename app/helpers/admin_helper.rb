@@ -1,30 +1,61 @@
 # frozen_string_literal: true
 
 module AdminHelper
-  # Nav in three groups (learning workbench · data lookup · system), with pending-work
-  # counts so the daily queue is visible from anywhere.
+  # The pages that teach the parser: they get the Teaching sidebar instead of the admin one.
+  TEACHING_CONTROLLERS = %w[
+    admin/corrections admin/learned_aliases admin/learned_keywords
+    admin/category_gaps admin/taxonomy_nodes admin/quick_entry_attempts
+  ].freeze
+
+  def admin_teaching?
+    TEACHING_CONTROLLERS.include?(controller_path)
+  end
+
+  # Sidebar groups for the current workspace: [[label, [{ label:, path:, active:, count: }]]].
   def admin_nav_groups
-    counts = admin_pending_counts
+    admin_teaching? ? teaching_nav_groups : monitor_nav_groups
+  end
+
+  def monitor_nav_groups
     [
-      [
-        { label: t("admin.nav.dashboard"), path: admin_root_path },
-        { label: t("admin.nav.corrections"), path: admin_corrections_path, count: counts[:corrections] },
-        { label: t("admin.nav.aliases"), path: admin_learned_aliases_path, count: counts[:aliases] },
-        { label: t("admin.nav.keywords"), path: admin_learned_keywords_path, count: counts[:keywords] },
-        { label: t("admin.nav.attempts"), path: admin_quick_entry_attempts_path },
-        { label: t("admin.nav.gaps"), path: admin_category_gaps_path }
-      ],
-      [
-        { label: t("admin.nav.users"), path: admin_users_path },
-        { label: t("admin.nav.spaces"), path: admin_spaces_path },
-        { label: t("admin.nav.transactions"), path: admin_transactions_path }
-      ],
-      [
-        { label: t("admin.nav.taxonomy"), path: admin_taxonomy_nodes_path },
-        { label: t("admin.nav.audit"), path: admin_audit_logs_path },
-        { label: t("admin.nav.errors"), path: solid_errors_path }
-      ]
+      [ t("admin.nav.monitor"), [
+        admin_nav_item(:dashboard, admin_root_path, "admin/dashboard"),
+        admin_nav_item(:users, admin_users_path, "admin/users")
+      ] ],
+      [ t("admin.nav.health"), [
+        admin_nav_item(:errors, solid_errors_path, nil),
+        admin_nav_item(:audit, admin_audit_logs_path, "admin/audit_logs")
+      ] ],
+      [ t("admin.nav.workspaces"), [
+        admin_nav_item(:teaching, admin_corrections_path, nil, count: admin_pending_counts.values.sum)
+      ] ]
     ]
+  end
+
+  def teaching_nav_groups
+    counts = admin_pending_counts
+    dictionary = controller_path == "admin/learned_aliases" && params[:state] == "active"
+    [
+      [ t("admin.nav.to_review"), [
+        admin_nav_item(:corrections, admin_corrections_path, "admin/corrections", count: counts[:corrections]),
+        admin_nav_item(:aliases, admin_learned_aliases_path, "admin/learned_aliases",
+                       count: counts[:aliases], active: !dictionary),
+        admin_nav_item(:keywords, admin_learned_keywords_path, "admin/learned_keywords", count: counts[:keywords]),
+        admin_nav_item(:gaps, admin_category_gaps_path, "admin/category_gaps")
+      ] ],
+      [ t("admin.nav.reference"), [
+        admin_nav_item(:dictionary, admin_learned_aliases_path(state: "active"), "admin/learned_aliases",
+                       active: dictionary),
+        admin_nav_item(:taxonomy, admin_taxonomy_nodes_path, "admin/taxonomy_nodes"),
+        admin_nav_item(:attempts, admin_quick_entry_attempts_path, "admin/quick_entry_attempts")
+      ] ]
+    ]
+  end
+
+  # `active` narrows a controller match, for two entries sharing one controller.
+  def admin_nav_item(key, path, controller, count: nil, active: true)
+    { label: t("admin.nav.#{key}"), path: path, count: count,
+      active: controller.present? && controller_path == controller && active }
   end
 
   def admin_pending_counts
