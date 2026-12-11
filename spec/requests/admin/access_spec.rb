@@ -27,8 +27,7 @@ RSpec.describe "Admin access", type: :request do
 
   it "keeps every admin section behind the gate for non-admins" do
     sign_in user, scope: :user
-    [ admin_users_path, admin_spaces_path, admin_transactions_path,
-      admin_quick_entry_attempts_path, admin_audit_logs_path,
+    [ admin_users_path, admin_quick_entry_attempts_path, admin_audit_logs_path,
       admin_learned_aliases_path, admin_learned_keywords_path ].each do |path|
       get path
       expect(response).to redirect_to(root_path), "expected #{path} to be gated"

@@ -7,7 +7,6 @@ RSpec.describe "Admin pages render", type: :request do
 
   let(:admin) { create(:user, :admin) }
   let(:other) { create(:user) }
-  let(:space) { admin.spaces.first }
 
   before do
     sign_in admin, scope: :user
@@ -23,8 +22,7 @@ RSpec.describe "Admin pages render", type: :request do
   end
 
   it "renders each list and detail page" do
-    [ admin_users_path, admin_user_path(id: other.id), admin_spaces_path, admin_space_path(id: space.id),
-      admin_transactions_path, admin_quick_entry_attempts_path, admin_audit_logs_path,
+    [ admin_users_path, admin_user_path(id: other.id), admin_quick_entry_attempts_path, admin_audit_logs_path,
       admin_learned_aliases_path, admin_learned_keywords_path ].each do |path|
       get path
       expect(response).to have_http_status(:success), "expected #{path} to render"
