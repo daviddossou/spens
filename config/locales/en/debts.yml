@@ -223,6 +223,9 @@ en:
       debt_out:
         lent: "Lent to %{contact_name}"
         borrowed: "Paid back to %{contact_name}"
+      compensation:
+        lent: "Offset with %{contact_name}"
+        borrowed: "Offset with %{contact_name}"
       debt_writeoff:
         lent: "%{contact_name}'s debt written off"
         borrowed: "Debt to %{contact_name} forgiven"

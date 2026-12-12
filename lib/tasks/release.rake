@@ -5,5 +5,6 @@ namespace :release do
   # tasks (e.g. data backfills) here, then remove them once they've shipped.
   desc "Run post-deploy tasks"
   task run_after: :environment do
+    Rake::Task["debts:repair_compensation_descriptions"].invoke
   end
 end
