@@ -144,12 +144,14 @@
         <h2 id="pulse-follow-ups" class="admin-panel__title"><%= t("admin.pulse.follow_ups.title") %></h2>
         <ul class="admin-list">
           <% @follow_ups.each do |key, count| %>
-            <li class="admin-list__row">
-              <span class="admin-list__text">
-                <span class="admin-list__title"><%= t("admin.pulse.follow_ups.#{key}.title") %></span>
-                <span class="admin-pulse__muted"><%= t("admin.pulse.follow_ups.#{key}.hint") %></span>
-              </span>
-              <span class="admin-list__figure"><%= count %></span>
+            <li>
+              <%= link_to admin_users_path(filter: key), class: "admin-list__row admin-list__row--link" do %>
+                <span class="admin-list__text">
+                  <span class="admin-list__title"><%= t("admin.pulse.follow_ups.#{key}.title") %></span>
+                  <span class="admin-pulse__muted"><%= t("admin.pulse.follow_ups.#{key}.hint") %></span>
+                </span>
+                <span class="admin-list__figure"><%= count %></span>
+              <% end %>
             </li>
           <% end %>
         </ul>
