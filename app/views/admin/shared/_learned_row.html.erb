@@ -19,12 +19,12 @@
   <td class="admin-table__actions">
     <% if row.rejected? && undo_state %>
       <%# Just rejected via turbo — offer the escape hatch inline. %>
-      <%= button_to t("admin.review.undo"), restore_learned_path(row, undo_state), method: :patch,
+      <%= button_to t("admin.review.undo"), rejection_learned_path(row, undo_state: undo_state), method: :delete,
             class: "admin-btn admin-btn--sm" %>
     <% else %>
       <% unless row.active? %>
         <%# Approve with optional inline edits: fix the phrase / retarget before it goes live. %>
-        <%= form_with url: approve_learned_path(row), method: :patch, class: "admin-teach" do |f| %>
+        <%= form_with url: approve_learned_path(row), method: :post, class: "admin-teach" do |f| %>
           <%= f.text_field :phrase, value: row.phrase, "aria-label": t("admin.vocab.phrase"),
                 class: "admin-input admin-input--sm" %>
           <% if row.is_a?(LearnedKeyword) %>
@@ -42,7 +42,7 @@
       <% end %>
       <%# System dictionary rows are seeded vocabulary — not a review queue; no per-row reject. %>
       <% unless row.rejected? || (row.active? && row.source == "system") %>
-        <%= button_to t("admin.review.reject"), reject_learned_path(row), method: :patch,
+        <%= button_to t("admin.review.reject"), rejection_learned_path(row), method: :post,
               class: "admin-btn admin-btn--danger admin-btn--sm" %>
       <% end %>
     <% end %>

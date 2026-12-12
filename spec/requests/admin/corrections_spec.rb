@@ -50,7 +50,7 @@ RSpec.describe "Admin corrections review", type: :request do
       attempt = edited_attempt
 
       expect {
-        post teach_admin_correction_path(id: attempt.id), params: { phrase: "punaise", taxonomy_key: "home_repairs" }
+        post admin_correction_lesson_path(correction_id: attempt.id), params: { phrase: "punaise", taxonomy_key: "home_repairs" }
       }.to change(LearnedAlias, :count).by(1).and change(AdminAuditLog, :count).by(1)
 
       row = LearnedAlias.last
@@ -63,7 +63,7 @@ RSpec.describe "Admin corrections review", type: :request do
     it "creates an active kind keyword when a kind is chosen" do
       attempt = edited_attempt
 
-      post teach_admin_correction_path(id: attempt.id), params: { phrase: "approvisionnement", kind: "transfer" }
+      post admin_correction_lesson_path(correction_id: attempt.id), params: { phrase: "approvisionnement", kind: "transfer" }
 
       expect(LearnedKeyword.last).to have_attributes(phrase: "approvisionnement", kind: "transfer", state: "active")
       expect(attempt.reload.reviewed_at).to be_present
@@ -72,7 +72,7 @@ RSpec.describe "Admin corrections review", type: :request do
     it "rejects an empty submission without marking the attempt reviewed" do
       attempt = edited_attempt
 
-      post teach_admin_correction_path(id: attempt.id), params: { phrase: "" }
+      post admin_correction_lesson_path(correction_id: attempt.id), params: { phrase: "" }
 
       expect(attempt.reload.reviewed_at).to be_nil
       expect(flash[:alert]).to be_present
@@ -83,7 +83,7 @@ RSpec.describe "Admin corrections review", type: :request do
     it "marks the attempt reviewed" do
       attempt = edited_attempt
 
-      expect { patch dismiss_admin_correction_path(id: attempt.id) }
+      expect { post admin_correction_dismissal_path(correction_id: attempt.id) }
         .to change { attempt.reload.reviewed_at }.from(nil)
     end
   end

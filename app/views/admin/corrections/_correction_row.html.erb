@@ -28,7 +28,7 @@
   </td>
   <td class="admin-table__actions">
     <% if attempt.reviewed_at.nil? %>
-      <%= form_with url: teach_admin_correction_path(id: attempt.id), method: :post, class: "admin-teach" do |f| %>
+      <%= form_with url: admin_correction_lesson_path(correction_id: attempt.id), method: :post, class: "admin-teach" do |f| %>
         <%= f.text_field :phrase, value: hint[:phrase], placeholder: t("admin.corrections.phrase_placeholder"),
               "aria-label": t("admin.vocab.phrase"), class: "admin-input admin-input--sm" %>
         <%= f.select :taxonomy_key,
@@ -42,7 +42,7 @@
               { "aria-label": t("admin.corrections.pick_kind"), class: "admin-input admin-input--sm" } %>
         <%= f.submit t("admin.corrections.teach"), class: "admin-btn admin-btn--success admin-btn--sm" %>
       <% end %>
-      <%= button_to t("admin.corrections.dismiss"), dismiss_admin_correction_path(id: attempt.id), method: :patch,
+      <%= button_to t("admin.corrections.dismiss"), admin_correction_dismissal_path(correction_id: attempt.id), method: :post,
             class: "admin-btn admin-btn--sm",
             form: { data: { turbo_confirm: t("admin.corrections.confirm_dismiss") } } %>
     <% else %>

@@ -30,7 +30,7 @@ RSpec.describe "Admin category gaps", type: :request do
     create_custom_type("Souscriptions & Abonnement")
 
     expect do
-      post map_admin_category_gaps_path,
+      post admin_category_gaps_mappings_path,
            params: { phrase: "Souscriptions & Abonnement", taxonomy_key: "subscriptions_fun" }
     end.to change { LearnedAlias.global.active.count }.by(1)
       .and change(AdminAuditLog, :count).by(1)
@@ -44,7 +44,7 @@ RSpec.describe "Admin category gaps", type: :request do
   it "dismisses a gap so it stops appearing" do
     create_custom_type("Bidule")
 
-    expect { post dismiss_admin_category_gaps_path, params: { phrase: "Bidule" } }
+    expect { post admin_category_gaps_dismissals_path, params: { phrase: "Bidule" } }
       .to change { LearnedAlias.global.rejected.count }.by(1)
 
     get admin_category_gaps_path

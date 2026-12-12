@@ -27,7 +27,7 @@
             <td><%= gap.transaction_count %></td>
             <td class="admin-table__muted"><%= gap.samples.join(" · ") %></td>
             <td class="admin-table__actions">
-              <%= form_with url: map_admin_category_gaps_path, method: :post, class: "admin-teach" do |f| %>
+              <%= form_with url: admin_category_gaps_mappings_path, method: :post, class: "admin-teach" do |f| %>
                 <%= f.hidden_field :phrase, value: gap.display_name %>
                 <%= f.select :taxonomy_key, grouped_options_for_select(taxonomy_grouped_options(bilingual: true)),
                       { include_blank: t("admin.gaps.pick_category") },
@@ -38,7 +38,7 @@
               <%= link_to t("admin.gaps.promote"),
                     new_admin_taxonomy_node_path(kind: gap.kind, name_en: gap.display_name, name_fr: gap.display_name),
                     class: "admin-btn admin-btn--sm" %>
-              <%= button_to t("admin.gaps.dismiss"), dismiss_admin_category_gaps_path(phrase: gap.display_name),
+              <%= button_to t("admin.gaps.dismiss"), admin_category_gaps_dismissals_path(phrase: gap.display_name),
                     method: :post, class: "admin-btn admin-btn--danger admin-btn--sm",
                     form: { data: { turbo_confirm: t("admin.gaps.confirm_dismiss", phrase: gap.display_name) } } %>
             </td>

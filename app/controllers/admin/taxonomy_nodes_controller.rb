@@ -3,10 +3,10 @@
 module Admin
   # CRUD over the category tree (taxonomy_nodes). Keys are immutable; nodes referenced by
   # transaction_types can only be deactivated, never destroyed. The index is a collapsible
-  # tree with search, ↑↓ reordering, and inline rename (turbo row swaps).
+  # tree with search; a row renames inline (edit and show answer with a Turbo Stream row
+  # swap). Activation, position and drag-and-drop order live in their own controllers.
   class TaxonomyNodesController < BaseController
-    before_action :set_node, only: [ :edit, :update, :destroy, :activate, :deactivate,
-                                     :move_up, :move_down, :rename ]
+    before_action :set_node, only: %i[show edit update destroy]
 
     def index
       @kind = TransactionTaxonomy::KINDS.include?(params[:kind]) ? params[:kind] : "expense"
@@ -23,6 +23,11 @@ module Admin
       else
         @open_keys = []
       end
+    end
+
+    # The row itself, swapped back in when an inline rename is cancelled.
+    def show
+      render_row_replace
     end
 
     def new
@@ -43,7 +48,13 @@ module Admin
       end
     end
 
-    def edit; end
+    # The full edit page, or the inline rename form swapped in for the row.
+    def edit
+      respond_to do |format|
+        format.html
+        format.turbo_stream { render_row_replace(partial: "node_row_form") }
+      end
+    end
 
     def update
       if @node.update(update_params)
@@ -60,47 +71,6 @@ module Admin
       end
     end
 
-    # Turbo row swap: renders the inline rename form in place of the row (or the row back
-    # again when cancelling).
-    def rename
-      render_row_replace(partial: params[:cancel].present? ? "node_row" : "node_row_form")
-    end
-
-    def move_up = move(-1)
-    def move_down = move(1)
-
-    # Drag-and-drop drop target: assigns positions from the received key order. Refuses
-    # mixed groups — every key must share the same kind and parent.
-    def reorder
-      nodes = TaxonomyNode.where(key: Array(params[:keys])).to_a
-      return head :unprocessable_entity if nodes.empty? ||
-                                           nodes.map { |n| [ n.kind, n.parent_key ] }.uniq.size > 1
-
-      by_key = nodes.index_by(&:key)
-      Array(params[:keys]).each_with_index { |key, i| by_key[key]&.update_column(:position, i) }
-      TransactionTaxonomy.reload!
-      record_admin_action("update_taxonomy_node", metadata: { reordered: nodes.size, parent: nodes.first.parent_key })
-      head :ok
-    end
-
-    def deactivate
-      if @node.protected_key?
-        redirect_to admin_taxonomy_nodes_path(kind: @node.kind), alert: t("admin.taxonomy.protected")
-      elsif @node.parent? && @node.children.active.exists?
-        redirect_to admin_taxonomy_nodes_path(kind: @node.kind), alert: t("admin.taxonomy.has_active_children")
-      else
-        @node.update!(active: false)
-        record_admin_action("deactivate_taxonomy_node", target: @node, metadata: { key: @node.key })
-        redirect_to admin_taxonomy_nodes_path(kind: @node.kind), notice: t("admin.taxonomy.deactivated")
-      end
-    end
-
-    def activate
-      @node.update!(active: true)
-      record_admin_action("activate_taxonomy_node", target: @node, metadata: { key: @node.key })
-      redirect_to admin_taxonomy_nodes_path(kind: @node.kind), notice: t("admin.taxonomy.activated")
-    end
-
     def destroy
       if @node.destroy
         record_admin_action("destroy_taxonomy_node", target: nil, metadata: { key: @node.key })
@@ -114,22 +84,6 @@ module Admin
 
     def set_node
       @node = TaxonomyNode.find(params[:id])
-    end
-
-    # Swap positions with the previous/next sibling. Normalizes the sequence first so
-    # imported duplicates (several 0s) can't make the swap a no-op.
-    def move(direction)
-      siblings = TaxonomyNode.where(kind: @node.kind, parent_key: @node.parent_key).ordered.to_a
-      siblings.each_with_index { |n, i| n.update_column(:position, i) unless n.position == i }
-      idx = siblings.index { |n| n.id == @node.id }
-      other = idx + direction >= 0 ? siblings[idx + direction] : nil
-      if other
-        @node.update_column(:position, idx + direction)
-        other.update_column(:position, idx)
-        record_admin_action("update_taxonomy_node", target: @node, metadata: { key: @node.key, moved: direction })
-      end
-      TransactionTaxonomy.reload!
-      redirect_to admin_taxonomy_nodes_path(kind: @node.kind, q: params[:q].presence, anchor: helpers.dom_id(@node))
     end
 
     def render_row_replace(partial: "node_row")

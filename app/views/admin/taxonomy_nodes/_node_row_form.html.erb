@@ -7,6 +7,6 @@
     <code><%= node.key %></code>
     <%= f.submit t("admin.taxonomy.save"), class: "admin-btn admin-btn--success admin-btn--sm" %>
   <% end %>
-  <%= button_to t("admin.taxonomy.cancel"), rename_admin_taxonomy_node_path(id: node.id, cancel: 1), method: :patch,
-        class: "admin-btn admin-btn--sm" %>
+  <%= button_to t("admin.taxonomy.cancel"), admin_taxonomy_node_path(id: node.id), method: :get,
+        class: "admin-btn admin-btn--sm", form: { data: { turbo_stream: true } } %>
 </div>

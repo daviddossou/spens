@@ -23,7 +23,7 @@
 
   <% if @parents.any? %>
     <div class="admin-tree" data-controller="tax-sort"
-         data-tax-sort-url-value="<%= reorder_admin_taxonomy_nodes_path %>"
+         data-tax-sort-url-value="<%= admin_taxonomy_order_path %>"
          data-tax-sort-draggable-value=".admin-taxgroup">
       <% @parents.each_with_index do |parent, p_idx| %>
         <% children = @children[parent.key] || [] %>
@@ -35,7 +35,7 @@
                 reference_count: @reference_counts[parent.key].to_i,
                 alias_count: @alias_counts[parent.key].to_i %>
           <div class="admin-taxgroup__children" data-controller="tax-sort"
-               data-tax-sort-url-value="<%= reorder_admin_taxonomy_nodes_path %>">
+               data-tax-sort-url-value="<%= admin_taxonomy_order_path %>">
             <% if children.any? %>
               <% children.each_with_index do |child, c_idx| %>
                 <%= render "node_row", node: child,

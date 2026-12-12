@@ -149,19 +149,21 @@ module AdminHelper
     end
   end
 
+  # POST approves the row.
   def approve_learned_path(row)
-    row.is_a?(LearnedKeyword) ? approve_admin_learned_keyword_path(id: row.id) : approve_admin_learned_alias_path(id: row.id)
-  end
-
-  def reject_learned_path(row)
-    row.is_a?(LearnedKeyword) ? reject_admin_learned_keyword_path(id: row.id) : reject_admin_learned_alias_path(id: row.id)
-  end
-
-  def restore_learned_path(row, undo_state)
     if row.is_a?(LearnedKeyword)
-      restore_admin_learned_keyword_path(id: row.id, undo_state: undo_state)
+      admin_learned_keyword_approval_path(learned_keyword_id: row.id)
     else
-      restore_admin_learned_alias_path(id: row.id, undo_state: undo_state)
+      admin_learned_alias_approval_path(learned_alias_id: row.id)
+    end
+  end
+
+  # POST rejects the row; DELETE (with undo_state) restores it.
+  def rejection_learned_path(row, undo_state: nil)
+    if row.is_a?(LearnedKeyword)
+      admin_learned_keyword_rejection_path(learned_keyword_id: row.id, undo_state: undo_state)
+    else
+      admin_learned_alias_rejection_path(learned_alias_id: row.id, undo_state: undo_state)
     end
   end
 
