@@ -14,12 +14,12 @@ module ErrorAlerts
 
   def allowed?(error_id)
     hour = Time.current.to_i / 1.hour.to_i
-    return false unless count("error_alerts/#{hour}/#{error_id}") == 1
+    return false unless bump("error_alerts/#{hour}/#{error_id}") == 1
 
-    count("error_alerts/#{hour}/all") <= HOURLY_CAP
+    bump("error_alerts/#{hour}/all") <= HOURLY_CAP
   end
 
-  def count(key)
+  def bump(key)
     Rails.cache.increment(key, 1, expires_in: 2.hours).to_i
   end
 end
