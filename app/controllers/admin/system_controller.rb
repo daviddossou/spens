@@ -7,6 +7,7 @@ module Admin
       @checks = SystemChecks.new(period: params[:period])
       @results = @checks.call
       @errors = @checks.recent_errors
+      @browser_errors = @checks.browser_errors
       @imports = @checks.recent_imports
       @audit_logs = AdminAuditLog.includes(:admin_user).recent.limit(5)
     end

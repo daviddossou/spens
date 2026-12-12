@@ -186,7 +186,9 @@ fr:
         browser_errors:
           label: "Erreurs du navigateur"
           link: "Ouvrir dans PostHog ↗"
-          detail: "Enregistrées par PostHog uniquement"
+          status: "%{app} de l'app"
+          detail: "%{people} personnes touchées · %{total} en tout"
+          untracked_detail: "Enregistrées par PostHog uniquement"
         background_jobs:
           label: "Tâches de fond"
           status: "%{failed} en échec"
@@ -218,6 +220,20 @@ fr:
         seen: "Vue"
         last: "Dernière"
         empty: "Aucune erreur non résolue sur cette période."
+      browser:
+        title: "Erreurs du navigateur"
+        error: "Erreur"
+        seen: "Vue"
+        people: "Personnes"
+        page: "Page principale"
+        last: "Dernière"
+        empty: "Aucune erreur navigateur sur cette période."
+        trend: "Dernières semaines"
+        week: "Semaine du"
+        kinds:
+          app: "À nous"
+          external: "Externes"
+          noise: "Bruit"
       imports:
         title: "Imports de relevés"
         empty: "Aucun import de relevé sur cette période."
