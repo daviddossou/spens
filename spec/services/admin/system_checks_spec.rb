@@ -52,6 +52,13 @@ RSpec.describe Admin::SystemChecks do
     expect(checks[:browser_errors]).to have_attributes(ok: true, figures: nil)
   end
 
+  it "flags error alert e-mails that could not be sent" do
+    create(:activity_event, user: nil, name: "error_alert_sent", occurred_at: 2.hours.ago)
+    create(:activity_event, user: nil, name: "error_alert_failed", occurred_at: 1.hour.ago)
+
+    expect(checks[:error_alerts]).to have_attributes(ok: false, figures: { failed: 1, sent: 1 })
+  end
+
   it "flags more bot-check blocks than sign-ups" do
     2.times { create(:activity_event, user: nil, name: "turnstile_failed", occurred_at: 1.hour.ago) }
 

@@ -1,50 +1,58 @@
 <%# Locals: row (LearnedAlias|LearnedKeyword), samples_by_id (optional), undo_state (optional — set right after a reject) %>
 <% samples = local_assigns[:samples_by_id]&.dig(row.id) %>
 <% undo_state = local_assigns[:undo_state] %>
-<tr id="<%= dom_id(row) %>" class="admin-row">
-  <td>
-    <code><%= row.phrase %></code>
+<article id="<%= dom_id(row) %>" class="admin-panel admin-teach-card">
+  <div class="admin-teach-card__body">
+    <div class="admin-teach-card__meta">
+      <span class="admin-teach-card__phrase"><%= row.try(:display_phrase).presence || row.phrase %></span>
+      <%= admin_badge(admin_source_label(row.source)) %>
+      <span class="admin-pulse__muted"><%= t("admin.review.confirmed", count: row.confirmations) %></span>
+      <% unless row.state == "candidate" %><%= admin_state_badge(row.state) %><% end %>
+    </div>
+    <p class="admin-teach-card__target">→ <%= learned_target(row) %></p>
     <% if samples.present? %>
-      <ul class="admin-samples">
+      <ul class="admin-teach-card__samples">
         <% samples.each do |utterance| %>
-          <li>"<%= truncate(utterance, length: 60) %>"</li>
+          <li>“<%= truncate(utterance, length: 80) %>”</li>
         <% end %>
       </ul>
     <% end %>
-  </td>
-  <td><%= learned_target(row) %> <span class="admin-row__type"><%= learned_type_label(row) %></span></td>
-  <td><%= admin_badge(row.source) %></td>
-  <td><%= row.confirmations %></td>
-  <td><%= admin_state_badge(row.state) %></td>
-  <td class="admin-table__actions">
+  </div>
+
+  <div class="admin-teach-card__form">
     <% if row.rejected? && undo_state %>
-      <%# Just rejected via turbo — offer the escape hatch inline. %>
-      <%= button_to t("admin.review.undo"), restore_learned_path(row, undo_state), method: :patch,
-            class: "admin-btn admin-btn--sm" %>
+      <span class="admin-pulse__muted"><%= t("admin.review.rejected_now") %></span>
+      <%= button_to t("admin.review.undo"), rejection_learned_path(row, undo_state: undo_state), method: :delete,
+            class: "admin-btn" %>
     <% else %>
       <% unless row.active? %>
-        <%# Approve with optional inline edits: fix the phrase / retarget before it goes live. %>
-        <%= form_with url: approve_learned_path(row), method: :patch, class: "admin-teach" do |f| %>
-          <%= f.text_field :phrase, value: row.phrase, "aria-label": t("admin.vocab.phrase"),
-                class: "admin-input admin-input--sm" %>
-          <% if row.is_a?(LearnedKeyword) %>
-            <%= f.select :kind,
-                  options_for_select(LearnedKeyword::KINDS.map { |k| [ t("admin.kinds.#{k}"), k ] }, row.kind),
-                  {}, { "aria-label": t("admin.vocab.maps_to"), class: "admin-input admin-input--sm" } %>
-          <% else %>
-            <%= f.select :taxonomy_key,
-                  grouped_options_for_select(taxonomy_grouped_options(bilingual: true), row.taxonomy_key),
-                  {}, { "aria-label": t("admin.vocab.maps_to"), class: "admin-input admin-input--sm",
-                        data: { controller: "searchable-select" } } %>
-          <% end %>
-          <%= f.submit t("admin.review.approve"), class: "admin-btn admin-btn--success admin-btn--sm" %>
+        <%= form_with url: approve_learned_path(row), method: :post, class: "admin-teach-form" do |f| %>
+          <label class="admin-field">
+            <span><%= t("admin.vocab.phrase") %></span>
+            <%= f.text_field :phrase, value: row.phrase, class: "admin-input" %>
+          </label>
+          <label class="admin-field">
+            <span><%= t("admin.vocab.maps_to") %></span>
+            <% if row.is_a?(LearnedKeyword) %>
+              <%= f.select :kind,
+                    options_for_select(LearnedKeyword::KINDS.map { |k| [ t("admin.kinds.#{k}"), k ] }, row.kind),
+                    {}, { class: "admin-input", data: { controller: "searchable-select" } } %>
+            <% else %>
+              <%= f.select :taxonomy_key,
+                    grouped_options_for_select(taxonomy_grouped_options(bilingual: true), row.taxonomy_key),
+                    {}, { class: "admin-input", data: { controller: "searchable-select" } } %>
+            <% end %>
+          </label>
+          <div class="admin-teach-form__actions">
+            <%= f.submit t("admin.review.approve"), class: "admin-btn admin-btn--primary" %>
+          </div>
         <% end %>
       <% end %>
       <%# System dictionary rows are seeded vocabulary — not a review queue; no per-row reject. %>
       <% unless row.rejected? || (row.active? && row.source == "system") %>
-        <%= button_to t("admin.review.reject"), reject_learned_path(row), method: :patch,
-              class: "admin-btn admin-btn--danger admin-btn--sm" %>
+        <%= button_to t("admin.review.reject"), rejection_learned_path(row), method: :post,
+              class: "admin-btn", form: { class: "admin-teach-card__skip" } %>
       <% end %>
     <% end %>
-  </td>
-</tr>
+  </div>
+</article>

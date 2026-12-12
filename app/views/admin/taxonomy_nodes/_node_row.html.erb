@@ -29,30 +29,30 @@
           <span><%= t("admin.taxonomy.cols.aliases") %> · 0</span>
         <% end %>
       </div>
-      <%= button_to t("admin.taxonomy.rename"), rename_admin_taxonomy_node_path(id: node.id), method: :patch,
-            class: "admin-menu__item" %>
+      <%= button_to t("admin.taxonomy.rename"), edit_admin_taxonomy_node_path(id: node.id), method: :get,
+            class: "admin-menu__item", form: { data: { turbo_stream: true } } %>
       <%= link_to t("admin.taxonomy.edit"), edit_admin_taxonomy_node_path(id: node.id), class: "admin-menu__item" %>
       <% if node.parent? && node.active? %>
         <%= link_to t("admin.taxonomy.add_child"), new_admin_taxonomy_node_path(kind: node.kind, parent_key: node.key),
               class: "admin-menu__item" %>
       <% end %>
       <% unless first %>
-        <%= button_to t("admin.taxonomy.move_up"), move_up_admin_taxonomy_node_path(id: node.id, q: params[:q].presence),
+        <%= button_to t("admin.taxonomy.move_up"), admin_taxonomy_node_position_path(taxonomy_node_id: node.id, direction: "up", q: params[:q].presence),
               method: :patch, class: "admin-menu__item" %>
       <% end %>
       <% unless last %>
-        <%= button_to t("admin.taxonomy.move_down"), move_down_admin_taxonomy_node_path(id: node.id, q: params[:q].presence),
+        <%= button_to t("admin.taxonomy.move_down"), admin_taxonomy_node_position_path(taxonomy_node_id: node.id, direction: "down", q: params[:q].presence),
               method: :patch, class: "admin-menu__item" %>
       <% end %>
       <% if node.active? %>
         <% unless node.protected_key? %>
-          <%= button_to t("admin.taxonomy.deactivate"), deactivate_admin_taxonomy_node_path(id: node.id),
-                method: :patch, class: "admin-menu__item admin-menu__item--danger",
+          <%= button_to t("admin.taxonomy.deactivate"), admin_taxonomy_node_activation_path(taxonomy_node_id: node.id),
+                method: :delete, class: "admin-menu__item admin-menu__item--danger",
                 form: { data: { turbo_confirm: t("admin.taxonomy.confirm_deactivate") } } %>
         <% end %>
       <% else %>
-        <%= button_to t("admin.taxonomy.activate"), activate_admin_taxonomy_node_path(id: node.id),
-              method: :patch, class: "admin-menu__item" %>
+        <%= button_to t("admin.taxonomy.activate"), admin_taxonomy_node_activation_path(taxonomy_node_id: node.id),
+              method: :post, class: "admin-menu__item" %>
         <% if reference_count.zero? && !(node.parent? && node.children.exists?) %>
           <%= button_to t("admin.taxonomy.destroy"), admin_taxonomy_node_path(id: node.id), method: :delete,
                 data: { turbo_confirm: t("admin.taxonomy.confirm_destroy") },

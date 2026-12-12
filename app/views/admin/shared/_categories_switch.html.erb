@@ -1,0 +1,13 @@
+<%# Locals: current (:tree | :gaps), tree_count, gap_count — links the category tree and the missing categories both ways. %>
+<nav class="admin-pulse__filters" aria-label="<%= t("admin.categories_switch.label") %>">
+  <%= link_to admin_taxonomy_nodes_path,
+        class: class_names("admin-chip-link", "admin-chip-link--active" => current == :tree),
+        aria: { current: (current == :tree ? "page" : nil) } do %>
+    <%= t("admin.categories_switch.tree") %> <strong><%= tree_count %></strong>
+  <% end %>
+  <%= link_to admin_category_gaps_path,
+        class: class_names("admin-chip-link", "admin-chip-link--active" => current == :gaps),
+        aria: { current: (current == :gaps ? "page" : nil) } do %>
+    <%= t("admin.categories_switch.gaps") %> <strong><%= gap_count %></strong>
+  <% end %>
+</nav>

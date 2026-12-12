@@ -22,6 +22,15 @@ RSpec.describe "Turnstile on public auth forms", type: :request do
       get new_user_session_path
       expect(response.body).to include('data-controller="turnstile"')
     end
+
+    it "carries the messages shown while a submit waits for the check" do
+      allow(Turnstile).to receive(:enabled?).and_return(true)
+
+      get new_user_registration_path(locale: :fr)
+
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("auth.turnstile.pending", locale: :fr)))
+        .and include(CGI.escapeHTML(I18n.t("auth.turnstile.unavailable", locale: :fr)))
+    end
   end
 
   describe "POST /sign_up" do

@@ -1,19 +1,88 @@
 <% content_for(:title, t("admin.attempts.title")) %>
+<% overall = @accuracy.overall %>
 
-<div class="admin-page">
+<div class="admin-page admin-teaching">
   <header class="admin-page__header">
     <h1 class="admin-page__title"><%= t("admin.attempts.title") %></h1>
-    <%= form_with url: admin_quick_entry_attempts_path, method: :get, class: "admin-search" do |f| %>
-      <%= f.select :outcome,
-            options_for_select([ [ t("admin.filter_all"), "" ] ] + QuickEntryAttempt.outcomes.keys.map { |o| [ t("admin.outcomes.#{o}"), o ] }, params[:outcome]),
-            {}, class: "admin-input" %>
-      <%= f.select :source,
-            options_for_select([ [ t("admin.filter_all"), "" ] ] + QuickEntryAttempt::SOURCES.map { |s| [ s, s ] }, params[:source]),
-            {}, class: "admin-input" %>
-      <%= f.submit t("admin.filter"), class: "admin-btn admin-btn--sm" %>
-    <% end %>
+    <p class="admin-page__subtitle"><%= t("admin.attempts.subtitle") %></p>
   </header>
 
-  <%= render "admin/shared/attempts_table", attempts: @attempts, show_user: true %>
-  <%= render "admin/shared/pagination" %>
+  <section class="admin-panel admin-teaching__accuracy" aria-labelledby="attempts-accuracy">
+    <div class="admin-teaching__accuracy-figure">
+      <h2 id="attempts-accuracy" class="admin-panel__title admin-panel__title--muted"><%= t("admin.attempts.kept_title", days: Admin::QuickAddAccuracy::DAYS) %></h2>
+      <span class="admin-pulse__hero"><%= overall.rate ? "#{overall.rate} %" : "—" %></span>
+      <span class="admin-pulse__muted"><%= t("admin.attempts.answered", count: overall.answered) %></span>
+    </div>
+    <ul class="admin-funnel admin-teaching__readers">
+      <% @accuracy.by_source.each do |row| %>
+        <li class="admin-funnel__step">
+          <span class="admin-funnel__label"><%= t("admin.attempts.sources.#{row.source}") %></span>
+          <span class="admin-funnel__count"><%= row.rate ? "#{row.rate} %" : "—" %> <span class="admin-pulse__muted"><%= t("admin.attempts.of_attempts", count: row.attempts) %></span></span>
+          <span class="admin-funnel__track" aria-hidden="true">
+            <span class="admin-funnel__fill" style="width: <%= row.rate.to_i %>%"></span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <div class="admin-teaching__toolbar">
+    <nav class="admin-pulse__filters" aria-label="<%= t("admin.attempts.filter") %>">
+      <% [ nil, *QuickEntryAttempt.outcomes.keys ].each do |outcome| %>
+        <%= link_to admin_quick_entry_attempts_path(outcome: outcome, source: @source),
+              class: class_names("admin-chip-link", "admin-chip-link--active" => @outcome == outcome),
+              aria: { current: (@outcome == outcome ? "page" : nil) } do %>
+          <%= outcome ? t("admin.outcomes.#{outcome}") : t("admin.filter_all") %>
+          <strong><%= outcome ? @outcome_counts[outcome].to_i : @outcome_counts.values.sum %></strong>
+        <% end %>
+      <% end %>
+    </nav>
+    <%= form_with url: admin_quick_entry_attempts_path, method: :get, class: "admin-search" do |f| %>
+      <%= f.hidden_field :outcome, value: @outcome %>
+      <label class="admin-field admin-field--inline">
+        <span><%= t("admin.attempts.read_by") %></span>
+        <%= f.select :source,
+              options_for_select([ [ t("admin.attempts.any_reader"), "" ] ] + QuickEntryAttempt::SOURCES.map { |s| [ t("admin.attempts.sources.#{s}"), s ] }, @source),
+              {}, class: "admin-input", data: { controller: "searchable-select" } %>
+      </label>
+      <%= f.submit t("admin.filter"), class: "admin-btn admin-btn--sm" %>
+    <% end %>
+  </div>
+
+  <% if @attempts.any? %>
+    <div class="admin-table-wrap"><table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= t("admin.cols.when") %></th>
+          <th scope="col"><%= t("admin.cols.user") %></th>
+          <th scope="col"><%= t("admin.cols.utterance") %></th>
+          <th scope="col"><%= t("admin.attempts.read_by") %></th>
+          <th scope="col"><%= t("admin.cols.outcome") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @attempts.each do |attempt| %>
+          <tr>
+            <td class="admin-nowrap admin-pulse__muted"><%= admin_time(attempt.created_at) %></td>
+            <td class="admin-nowrap"><%= link_to admin_person_name(attempt.user), admin_user_path(id: attempt.user_id), class: "admin-pulse__who" %></td>
+            <td>
+              <strong>“<%= truncate(attempt.text, length: 80) %>”</strong>
+              <% if attempt.locale.present? %><span class="admin-pulse__muted"><%= attempt.locale.upcase %></span><% end %>
+              <div class="admin-pulse__muted"><%= admin_parsed_summary(attempt.rules_draft || {}) %></div>
+            </td>
+            <td><%= admin_badge(t("admin.attempts.sources.#{attempt.source}")) %></td>
+            <td class="admin-nowrap">
+              <%= admin_outcome_badge(attempt.outcome) %>
+              <% if attempt.edited? && attempt.reviewed_at.nil? %>
+                <%= link_to t("admin.attempts.review"), admin_corrections_path, class: "admin-pulse__link" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table></div>
+    <%= render "admin/shared/pagination" %>
+  <% else %>
+    <p class="admin-empty"><%= t("admin.attempts.empty") %></p>
+  <% end %>
 </div>

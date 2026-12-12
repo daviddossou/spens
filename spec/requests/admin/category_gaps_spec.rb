@@ -30,7 +30,7 @@ RSpec.describe "Admin category gaps", type: :request do
     create_custom_type("Souscriptions & Abonnement")
 
     expect do
-      post map_admin_category_gaps_path,
+      post admin_category_gaps_mappings_path,
            params: { phrase: "Souscriptions & Abonnement", taxonomy_key: "subscriptions_fun" }
     end.to change { LearnedAlias.global.active.count }.by(1)
       .and change(AdminAuditLog, :count).by(1)
@@ -44,7 +44,7 @@ RSpec.describe "Admin category gaps", type: :request do
   it "dismisses a gap so it stops appearing" do
     create_custom_type("Bidule")
 
-    expect { post dismiss_admin_category_gaps_path, params: { phrase: "Bidule" } }
+    expect { post admin_category_gaps_dismissals_path, params: { phrase: "Bidule" } }
       .to change { LearnedAlias.global.rejected.count }.by(1)
 
     get admin_category_gaps_path
@@ -56,5 +56,19 @@ RSpec.describe "Admin category gaps", type: :request do
 
     get admin_category_gaps_path
     expect(response.body).not_to include("Loyer</strong>")
+  end
+
+  it "links the missing categories and the category tree both ways" do
+    get admin_category_gaps_path
+    expect(Nokogiri::HTML(response.body).css(".admin-pulse__filters a").map { _1[:href] }).to include(admin_taxonomy_nodes_path)
+
+    get admin_taxonomy_nodes_path
+    expect(Nokogiri::HTML(response.body).css(".admin-pulse__filters a").map { _1[:href] }).to include(admin_category_gaps_path)
+  end
+
+  it "comes back to the missing categories after creating one from a gap" do
+    post admin_taxonomy_nodes_path, params: { from: "gaps", taxonomy_node: { key: "tontine", kind: "expense", name_en: "Tontine", name_fr: "Tontine" } }
+
+    expect(response).to redirect_to(admin_category_gaps_path)
   end
 end

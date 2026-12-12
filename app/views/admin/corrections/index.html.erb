@@ -1,33 +1,27 @@
 <% content_for(:title, t("admin.corrections.title")) %>
 
-<div class="admin-page">
-  <header class="admin-page__header">
-    <h1 class="admin-page__title"><%= t("admin.corrections.title") %></h1>
-    <p class="admin-page__subtitle"><%= t("admin.corrections.subtitle") %></p>
+<div class="admin-page admin-teaching">
+  <header class="admin-page__header admin-page__header--row">
+    <div>
+      <h1 class="admin-page__title"><%= t("admin.corrections.title") %></h1>
+      <p class="admin-page__subtitle"><%= t("admin.corrections.subtitle") %></p>
+    </div>
+    <div class="admin-panel admin-teaching__stats">
+      <span><strong><%= @accuracy.rate ? "#{@accuracy.rate} %" : "—" %></strong> <span class="admin-pulse__muted"><%= t("admin.corrections.kept_rate", days: Admin::QuickAddAccuracy::DAYS) %></span></span>
+      <span><strong><%= number_with_delimiter(@active_phrases) %></strong> <span class="admin-pulse__muted"><%= t("admin.corrections.active_phrases") %></span></span>
+    </div>
   </header>
 
-  <nav class="admin-tabs">
+  <nav class="admin-pulse__filters" aria-label="<%= t("admin.corrections.filter") %>">
     <% Admin::CorrectionsController::STATES.each do |state| %>
       <%= link_to t("admin.corrections.states.#{state}"), admin_corrections_path(state: state),
-            class: class_names("admin-tab", "admin-tab--active" => @state == state) %>
+            class: class_names("admin-chip-link", "admin-chip-link--active" => @state == state),
+            aria: { current: (@state == state ? "page" : nil) } %>
     <% end %>
   </nav>
 
   <% if @attempts.any? %>
-    <div class="admin-table-wrap"><table class="admin-table">
-      <thead>
-        <tr>
-          <th scope="col"><%= t("admin.cols.when") %></th>
-          <th scope="col"><%= t("admin.cols.utterance") %></th>
-          <th scope="col"><%= t("admin.corrections.parser_guess") %></th>
-          <th scope="col"><%= t("admin.corrections.user_change") %></th>
-          <th scope="col" class="admin-table__actions"><%= @state == "pending" ? t("admin.corrections.teach") : t("admin.cols.status") %></th>
-        </tr>
-      </thead>
-      <tbody>
-        <%= render partial: "correction_row", collection: @attempts, as: :attempt %>
-      </tbody>
-    </table></div>
+    <%= render partial: "correction", collection: @attempts, as: :attempt %>
     <%= render "admin/shared/pagination" %>
   <% else %>
     <p class="admin-empty"><%= t("admin.corrections.empty") %></p>

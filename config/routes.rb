@@ -139,22 +139,36 @@ Rails.application.routes.draw do
     namespace :admin do
       root "dashboard#show"
 
-      resources :learned_aliases, only: [ :index, :create ] do
-        member { patch :approve; patch :reject; patch :restore; patch :reassign }
+      resources :learned_aliases, only: [ :index, :create, :update ] do
+        scope module: :learned_aliases do
+          resource :approval, only: :create
+          resource :rejection, only: [ :create, :destroy ]
+        end
       end
-      resources :learned_keywords, only: :index do
-        member { patch :approve; patch :reject; patch :restore }
+      resources :learned_keywords, only: [ :index, :create, :update ] do
+        scope module: :learned_keywords do
+          resource :approval, only: :create
+          resource :rejection, only: [ :create, :destroy ]
+        end
       end
       resources :corrections, only: :index do
-        member { post :teach; patch :dismiss }
+        scope module: :corrections do
+          resource :lesson, only: :create
+          resource :dismissal, only: :create
+        end
       end
-      resources :category_gaps, only: :index do
-        collection { post :map; post :dismiss }
+      resources :category_gaps, only: :index
+      namespace :category_gaps do
+        resources :mappings, only: :create
+        resources :dismissals, only: :create
       end
-      resources :taxonomy_nodes, except: :show do
-        member { patch :activate; patch :deactivate; patch :move_up; patch :move_down; patch :rename }
-        collection { patch :reorder }
+      resources :taxonomy_nodes do
+        scope module: :taxonomy_nodes do
+          resource :activation, only: [ :create, :destroy ]
+          resource :position, only: :update
+        end
       end
+      resource :taxonomy_order, only: :update
 
       # Read-only JSON snapshot of the tree (+ usage, aliases, coverage, gaps).
       resource :taxonomy_export, only: :show, defaults: { format: :json }

@@ -1,29 +1,38 @@
 <% content_for(:title, t("admin.taxonomy.title")) %>
 
-<div class="admin-page">
-  <header class="admin-page__header">
-    <h1 class="admin-page__title"><%= t("admin.taxonomy.title") %></h1>
-    <p class="admin-page__subtitle"><%= t("admin.taxonomy.subtitle") %></p>
-    <%= form_with url: admin_taxonomy_nodes_path, method: :get, class: "admin-search" do |f| %>
+<div class="admin-page admin-teaching">
+  <header class="admin-page__header admin-page__header--row">
+    <div>
+      <h1 class="admin-page__title"><%= t("admin.taxonomy.title") %></h1>
+      <p class="admin-page__subtitle"><%= t("admin.taxonomy.subtitle") %></p>
+    </div>
+    <div class="admin-actions">
+      <%= link_to t("admin.taxonomy.export"), admin_taxonomy_export_path, class: "admin-btn" %>
+      <%= link_to t("admin.taxonomy.new_node"), new_admin_taxonomy_node_path(kind: @kind), class: "admin-btn admin-btn--primary" %>
+    </div>
+  </header>
+
+  <%= render "admin/shared/categories_switch", current: :tree, tree_count: @tree_count, gap_count: @gap_count %>
+
+  <div class="admin-teaching__toolbar">
+    <nav class="admin-pulse__filters" aria-label="<%= t("admin.taxonomy.kind_filter") %>">
+      <% TransactionTaxonomy::KINDS.each do |kind| %>
+        <%= link_to t("admin.taxonomy.kinds.#{kind}"), admin_taxonomy_nodes_path(kind: kind, q: @q.presence),
+              class: class_names("admin-chip-link", "admin-chip-link--active" => @kind == kind),
+              aria: { current: (@kind == kind ? "page" : nil) } %>
+      <% end %>
+    </nav>
+    <%= form_with url: admin_taxonomy_nodes_path, method: :get, class: "admin-search", role: "search" do |f| %>
       <%= f.hidden_field :kind, value: @kind %>
       <%= f.search_field :q, value: @q, placeholder: t("admin.taxonomy.search"),
             "aria-label": t("admin.taxonomy.search"), class: "admin-input" %>
       <%= f.submit t("admin.search"), class: "admin-btn admin-btn--sm" %>
     <% end %>
-  </header>
-
-  <nav class="admin-tabs">
-    <% TransactionTaxonomy::KINDS.each do |kind| %>
-      <%= link_to t("admin.taxonomy.kinds.#{kind}"), admin_taxonomy_nodes_path(kind: kind, q: @q.presence),
-            class: class_names("admin-tab", "admin-tab--active" => @kind == kind) %>
-    <% end %>
-    <%= link_to t("admin.taxonomy.new_node"), new_admin_taxonomy_node_path(kind: @kind),
-          class: "admin-btn admin-btn--sm" %>
-  </nav>
+  </div>
 
   <% if @parents.any? %>
     <div class="admin-tree" data-controller="tax-sort"
-         data-tax-sort-url-value="<%= reorder_admin_taxonomy_nodes_path %>"
+         data-tax-sort-url-value="<%= admin_taxonomy_order_path %>"
          data-tax-sort-draggable-value=".admin-taxgroup">
       <% @parents.each_with_index do |parent, p_idx| %>
         <% children = @children[parent.key] || [] %>
@@ -35,7 +44,7 @@
                 reference_count: @reference_counts[parent.key].to_i,
                 alias_count: @alias_counts[parent.key].to_i %>
           <div class="admin-taxgroup__children" data-controller="tax-sort"
-               data-tax-sort-url-value="<%= reorder_admin_taxonomy_nodes_path %>">
+               data-tax-sort-url-value="<%= admin_taxonomy_order_path %>">
             <% if children.any? %>
               <% children.each_with_index do |child, c_idx| %>
                 <%= render "node_row", node: child,

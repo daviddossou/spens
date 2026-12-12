@@ -1,0 +1,62 @@
+<%# Locals: attempt %>
+<% hint = @hints[attempt] || {} %>
+<% draft = attempt.rules_draft || {} %>
+<article id="<%= dom_id(attempt) %>" class="admin-panel admin-teach-card">
+  <div class="admin-teach-card__body">
+    <div class="admin-teach-card__meta">
+      <span class="admin-pulse__muted">
+        <%= link_to admin_person_name(attempt.user), admin_user_path(id: attempt.user_id), class: "admin-pulse__who" %>
+        · <%= admin_time(attempt.created_at) %><% if attempt.locale.present? %> · <%= attempt.locale.upcase %><% end %>
+      </span>
+      <%= admin_badge(t("admin.attempts.sources.#{attempt.ai_used? ? 'ai' : 'rules'}")) %>
+    </div>
+    <p class="admin-teach-card__said">“<%= attempt.text %>”</p>
+    <div class="admin-teach-card__compare">
+      <div>
+        <span class="admin-teach-card__label"><%= t("admin.corrections.parser_guess") %></span>
+        <span><%= admin_parsed_summary(draft) %></span>
+      </div>
+      <div>
+        <span class="admin-teach-card__label"><%= t("admin.corrections.user_change") %></span>
+        <% (attempt.corrections || {}).each do |field, change| %>
+          <span>
+            <%= admin_field_label(field) %>:
+            <s class="admin-pulse__muted"><%= change["from"].presence || "—" %></s> → <strong><%= change["to"] %></strong>
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <% if attempt.reviewed_at.nil? %>
+    <div class="admin-teach-card__form">
+      <%= form_with url: admin_correction_lesson_path(correction_id: attempt.id), method: :post, class: "admin-teach-form" do |f| %>
+        <label class="admin-field">
+          <span><%= t("admin.corrections.phrase_label") %></span>
+          <%= f.text_field :phrase, value: hint[:phrase], placeholder: t("admin.corrections.phrase_placeholder"), class: "admin-input" %>
+        </label>
+        <label class="admin-field">
+          <span><%= t("admin.corrections.category_label") %></span>
+          <%= f.select :taxonomy_key,
+                grouped_options_for_select(taxonomy_grouped_options(bilingual: true), hint[:taxonomy_key]),
+                { include_blank: t("admin.corrections.pick_category") },
+                { class: "admin-input", data: { controller: "searchable-select", placeholder: t("admin.corrections.pick_category") } } %>
+        </label>
+        <label class="admin-field">
+          <span><%= t("admin.corrections.kind_label") %></span>
+          <%= f.select :kind,
+                options_for_select(LearnedKeyword::KINDS.map { |k| [ t("admin.kinds.#{k}"), k ] }, hint[:kind]),
+                { include_blank: t("admin.corrections.pick_kind") },
+                { class: "admin-input", data: { controller: "searchable-select", placeholder: t("admin.corrections.pick_kind") } } %>
+        </label>
+        <div class="admin-teach-form__actions">
+          <%= f.submit t("admin.corrections.teach"), class: "admin-btn admin-btn--primary" %>
+        </div>
+      <% end %>
+      <%= button_to t("admin.corrections.dismiss"), admin_correction_dismissal_path(correction_id: attempt.id), method: :post,
+            class: "admin-btn", form: { class: "admin-teach-card__skip", data: { turbo_confirm: t("admin.corrections.confirm_dismiss") } } %>
+    </div>
+  <% else %>
+    <div class="admin-teach-card__form"><%= admin_badge(t("admin.corrections.states.reviewed"), tone: :success) %></div>
+  <% end %>
+</article>

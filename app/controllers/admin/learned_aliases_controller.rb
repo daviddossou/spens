@@ -40,8 +40,8 @@ module Admin
       redirect_back fallback_location: active_dictionary_path, notice: t("admin.dict.added", phrase: row.phrase)
     end
 
-    # Move a chip to another category — the "fix a wrong mapping" edit.
-    def reassign
+    # Move a chip to another category: the "fix a wrong mapping" edit.
+    def update
       row = LearnedAlias.find(params[:id])
       unless TransactionTaxonomy.exists?(params[:taxonomy_key])
         return redirect_back fallback_location: active_dictionary_path, alert: t("admin.dict.invalid")
@@ -57,9 +57,5 @@ module Admin
 
     def active_dictionary_path = admin_learned_aliases_path(state: "active")
     def reviewable_model = LearnedAlias
-    def reviewable_index_path = admin_learned_aliases_path(state: params[:state])
-    def approve_action = "approve_alias"
-    def reject_action = "reject_alias"
-    def restore_action = "restore_alias"
   end
 end

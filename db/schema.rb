@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_223434) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_025001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -441,6 +441,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_223434) do
     t.index ["user_id"], name: "index_transactions_on_user_id"
   end
 
+  create_table "user_sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["last_seen_at"], name: "index_user_sessions_on_last_seen_at"
+    t.index ["user_id"], name: "index_user_sessions_on_user_id"
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -523,4 +532,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_223434) do
   add_foreign_key "transactions", "statement_imports", on_delete: :nullify
   add_foreign_key "transactions", "transaction_types"
   add_foreign_key "transactions", "users"
+  add_foreign_key "user_sessions", "users", on_delete: :cascade
 end

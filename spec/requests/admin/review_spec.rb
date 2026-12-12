@@ -12,7 +12,7 @@ RSpec.describe "Admin vocabulary review", type: :request do
   it "approves a candidate alias and writes an audit row" do
     row = LearnedAlias.teach(phrase: "zoomzoom", taxonomy_key: "moto_taxi", source: "ai")
 
-    expect { patch approve_admin_learned_alias_path(id: row.id) }
+    expect { post admin_learned_alias_approval_path(learned_alias_id: row.id) }
       .to change { row.reload.state }.from("candidate").to("active")
       .and change(AdminAuditLog, :count).by(1)
 
@@ -22,7 +22,7 @@ RSpec.describe "Admin vocabulary review", type: :request do
   it "rejects a candidate keyword and writes an audit row" do
     row = LearnedKeyword.teach(phrase: "depanne", kind: "debt_out", source: "ai")
 
-    expect { patch reject_admin_learned_keyword_path(id: row.id) }
+    expect { post admin_learned_keyword_rejection_path(learned_keyword_id: row.id) }
       .to change { row.reload.state }.to("rejected")
       .and change(AdminAuditLog, :count).by(1)
 
@@ -32,7 +32,7 @@ RSpec.describe "Admin vocabulary review", type: :request do
   it "approves with inline edits (fixed phrase + retargeted category)" do
     row = LearnedAlias.teach(phrase: "blipblop", taxonomy_key: "moto_taxi", source: "ai")
 
-    patch approve_admin_learned_alias_path(id: row.id),
+    post admin_learned_alias_approval_path(learned_alias_id: row.id),
           params: { phrase: "zoomzoom", taxonomy_key: "home_repairs" }
 
     expect(row.reload).to have_attributes(state: "active", phrase: "zoomzoom", taxonomy_key: "home_repairs")
@@ -41,7 +41,7 @@ RSpec.describe "Admin vocabulary review", type: :request do
   it "approves a keyword with an edited kind" do
     row = LearnedKeyword.teach(phrase: "depanne", kind: "debt_in", source: "ai")
 
-    patch approve_admin_learned_keyword_path(id: row.id), params: { kind: "debt_out" }
+    post admin_learned_keyword_approval_path(learned_keyword_id: row.id), params: { kind: "debt_out" }
 
     expect(row.reload).to have_attributes(state: "active", kind: "debt_out")
   end
@@ -49,7 +49,7 @@ RSpec.describe "Admin vocabulary review", type: :request do
   it "approving makes an alias visible to the rules (active_index)" do
     row = LearnedAlias.teach(phrase: "zoomzoom", taxonomy_key: "moto_taxi", source: "ai")
 
-    expect { patch approve_admin_learned_alias_path(id: row.id) }
+    expect { post admin_learned_alias_approval_path(learned_alias_id: row.id) }
       .to change { LearnedAlias.active_index }.from({}).to("zoomzoom" => "moto_taxi")
   end
 
@@ -77,16 +77,25 @@ RSpec.describe "Admin vocabulary review", type: :request do
     it "reassigns an alias to another category" do
       row = LearnedAlias.admin_teach(phrase: "zoomzoom", taxonomy_key: "moto_taxi")
       expect do
-        patch reassign_admin_learned_alias_path(id: row.id), params: { taxonomy_key: "fuel" }
+        patch admin_learned_alias_path(id: row.id), params: { taxonomy_key: "fuel" }
       end.to change { row.reload.taxonomy_key }.from("moto_taxi").to("fuel")
       expect(AdminAuditLog.last.action).to eq("reassign_alias")
     end
   end
 
+  it "restores a just-rejected alias to the state it was rejected from" do
+    row = LearnedAlias.teach(phrase: "zoomzoom", taxonomy_key: "moto_taxi", source: "ai")
+    post admin_learned_alias_rejection_path(learned_alias_id: row.id)
+
+    expect { delete admin_learned_alias_rejection_path(learned_alias_id: row.id, undo_state: "candidate") }
+      .to change { row.reload.state }.from("rejected").to("candidate")
+    expect(AdminAuditLog.last.action).to eq("restore_alias")
+  end
+
   it "replaces the row over turbo_stream" do
     row = LearnedKeyword.teach(phrase: "depanne", kind: "debt_out", source: "ai")
 
-    patch approve_admin_learned_keyword_path(id: row.id), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    post admin_learned_keyword_approval_path(learned_keyword_id: row.id), headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
     expect(response.media_type).to eq("text/vnd.turbo-stream.html")
     expect(response.body).to include("turbo-stream")

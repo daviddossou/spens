@@ -2,6 +2,9 @@ fr:
   auth:
     rate_limited: "Trop de tentatives. Réessaie dans quelques minutes."
     turnstile_failed: "La vérification anti-robot a échoué. Réessaie."
+    turnstile:
+      pending: "Vérification anti-robot… Redirection dans un instant."
+      unavailable: "La vérification anti-robot n'a pas pu se charger. Vérifie ta connexion, puis appuie de nouveau."
     sessions:
       sign_in: "Se connecter"
       or: "Ou"

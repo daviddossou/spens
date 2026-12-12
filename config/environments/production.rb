@@ -101,7 +101,7 @@ Rails.application.configure do
   #
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
-  # Solid Errors: email alert on each new (or reappearing) error; prune resolved ones
+  # Solid Errors: e-mail alerts (rate-limited by ErrorAlerts); prune resolved ones
   config.solid_errors.send_emails = true
   config.solid_errors.email_from = "Spens <noreply@spens.me>"
   config.solid_errors.email_to = "dossoudavid00@gmail.com"

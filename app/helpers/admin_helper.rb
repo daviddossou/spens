@@ -35,17 +35,21 @@ module AdminHelper
   def teaching_nav_groups
     counts = admin_pending_counts
     dictionary = controller_path == "admin/learned_aliases" && params[:state] == "active"
+    keyword_dictionary = controller_path == "admin/learned_keywords" && params[:state] == "active"
     [
       [ t("admin.nav.to_review"), [
         admin_nav_item(:corrections, admin_corrections_path, "admin/corrections", count: counts[:corrections]),
         admin_nav_item(:aliases, admin_learned_aliases_path, "admin/learned_aliases",
                        count: counts[:aliases], active: !dictionary),
-        admin_nav_item(:keywords, admin_learned_keywords_path, "admin/learned_keywords", count: counts[:keywords]),
+        admin_nav_item(:keywords, admin_learned_keywords_path, "admin/learned_keywords",
+                       count: counts[:keywords], active: !keyword_dictionary),
         admin_nav_item(:gaps, admin_category_gaps_path, "admin/category_gaps")
       ] ],
       [ t("admin.nav.reference"), [
         admin_nav_item(:dictionary, admin_learned_aliases_path(state: "active"), "admin/learned_aliases",
                        active: dictionary),
+        admin_nav_item(:keyword_dictionary, admin_learned_keywords_path(state: "active"), "admin/learned_keywords",
+                       active: keyword_dictionary),
         admin_nav_item(:taxonomy, admin_taxonomy_nodes_path, "admin/taxonomy_nodes"),
         admin_nav_item(:attempts, admin_quick_entry_attempts_path, "admin/quick_entry_attempts")
       ] ]
@@ -149,19 +153,21 @@ module AdminHelper
     end
   end
 
+  # POST approves the row.
   def approve_learned_path(row)
-    row.is_a?(LearnedKeyword) ? approve_admin_learned_keyword_path(id: row.id) : approve_admin_learned_alias_path(id: row.id)
-  end
-
-  def reject_learned_path(row)
-    row.is_a?(LearnedKeyword) ? reject_admin_learned_keyword_path(id: row.id) : reject_admin_learned_alias_path(id: row.id)
-  end
-
-  def restore_learned_path(row, undo_state)
     if row.is_a?(LearnedKeyword)
-      restore_admin_learned_keyword_path(id: row.id, undo_state: undo_state)
+      admin_learned_keyword_approval_path(learned_keyword_id: row.id)
     else
-      restore_admin_learned_alias_path(id: row.id, undo_state: undo_state)
+      admin_learned_alias_approval_path(learned_alias_id: row.id)
+    end
+  end
+
+  # POST rejects the row; DELETE (with undo_state) restores it.
+  def rejection_learned_path(row, undo_state: nil)
+    if row.is_a?(LearnedKeyword)
+      admin_learned_keyword_rejection_path(learned_keyword_id: row.id, undo_state: undo_state)
+    else
+      admin_learned_alias_rejection_path(learned_alias_id: row.id, undo_state: undo_state)
     end
   end
 
@@ -220,6 +226,29 @@ module AdminHelper
     return "—" if platforms.empty?
 
     platforms.map { t("admin.pulse.platforms.#{_1}") }.join(" · ")
+  end
+
+  # --- teaching ---
+
+  # What the parser understood, without labels: "Expense · Groceries · 1,000 · 2026-08-15".
+  def admin_parsed_summary(draft)
+    kind = draft["kind"].presence
+    kind &&= admin_known_t("admin.kinds.#{kind}") || kind.humanize
+    amount = number_with_delimiter(draft["amount"].to_d.to_s("F").delete_suffix(".0")) if draft["amount"].present?
+    [ kind, draft["transaction_type_name"], amount, draft["transaction_date"] ].compact_blank.join(" · ").presence || "—"
+  end
+
+  # Where a learned phrase came from, in plain words ("User correction", "AI suggestion").
+  def admin_source_label(source)
+    admin_known_t("admin.vocab.sources.#{source}") || source.to_s.humanize
+  end
+
+  def admin_field_label(field)
+    admin_known_t("admin.corrections.fields.#{field}") || field.to_s.humanize
+  end
+
+  def admin_known_t(key)
+    I18n.exists?(key) ? t(key) : nil
   end
 
   # Human-friendly target for an audit-log row (the record may since have been deleted).
