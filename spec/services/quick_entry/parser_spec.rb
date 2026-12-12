@@ -48,6 +48,11 @@ RSpec.describe QuickEntry::Parser do
       expect(parse("two thousand").amount).to eq(2000)
       expect(parse("deux mille cinq cents", locale: :fr).amount).to eq(2500)
     end
+
+    it "reads spelled-out numbers in the other language when nothing else tells the language" do
+      expect(parse("five thousand lunch", locale: :fr).amount).to eq(5000)
+      expect(parse("cinq mille dejeuner", locale: :en).amount).to eq(5000)
+    end
   end
 
   describe "category + kind" do
@@ -110,6 +115,12 @@ RSpec.describe QuickEntry::Parser do
       expect(parse("courses 2000 le 16 juin", locale: :fr).transaction_date).to eq(Date.new(Date.current.year, 6, 16))
       expect(parse("groceries 2000 on june 16 2026").transaction_date).to eq(Date.new(2026, 6, 16))
       expect(parse("groceries 2000 on june 16").transaction_date).to eq(Date.new(Date.current.year, 6, 16))
+    end
+
+    it "reads a month name in the other language when nothing else tells the language" do
+      expect(parse("lunch 4000 on 12 march", locale: :fr).transaction_date).to eq(Date.new(Date.current.year, 3, 12))
+      expect(parse("dejeuner 4000 le 12 mars", locale: :en).transaction_date).to eq(Date.new(Date.current.year, 3, 12))
+      expect(parse("dejeuner 4000 le 12 mars", locale: :en).amount).to eq(4000)
     end
 
     it "reads numeric dates, day-first in FR and month-first in EN" do

@@ -354,13 +354,21 @@ module QuickEntry
     # AI (then the user) settles it instead of an arbitrary pick.
     def detect_amount
       candidates = amount_candidates
-      return NumberWords.parse(amount_source, @lang) if candidates.empty?
+      return spelled_amount if candidates.empty?
 
       marked = candidates.select(&:last)
       return marked.first.first if marked.size == 1
 
       candidates.first.first
     end
+
+    # Number words carry no language clue, so with nothing else in the sentence the app's
+    # language wins: "five thousand" in a French app must still read as 5000.
+    def spelled_amount
+      NumberWords.parse(amount_source, @lang) || NumberWords.parse(amount_source, other_lang)
+    end
+
+    def other_lang = @lang == "fr" ? "en" : "fr"
 
     CURRENCY_SYMBOL_WORDS = { "€" => " eur ", "$" => " usd ", "£" => " gbp " }.freeze
     CURRENCY_MARK = /\A\s*(?:eur\b|euros?\b|usd\b|gbp\b|fcfa\b|cfa\b|xof\b|francs?\b|f\b|dollars?\b)/i
@@ -531,8 +539,14 @@ module QuickEntry
       day.between?(1, 31) && month.between?(1, 12)
     end
 
+    # The other language's months too: like number words, a month name alone doesn't make
+    # the sentence's language win, and "12 march" in a French app must not become today.
     def named_month_date
-      months = Keywords.months(@lang)
+      named_month_date_in(@lang) || named_month_date_in(other_lang)
+    end
+
+    def named_month_date_in(lang)
+      months = Keywords.months(lang)
       return nil if months.blank?
 
       pattern = months.keys.sort_by { |k| -k.length }.join("|")
