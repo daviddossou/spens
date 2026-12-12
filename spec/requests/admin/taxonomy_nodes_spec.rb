@@ -44,13 +44,13 @@ RSpec.describe "Admin taxonomy management", type: :request do
 
   it "refuses to deactivate a protected catch-all" do
     node = create_parent(key: "other_expense")
-    patch deactivate_admin_taxonomy_node_path(id: node.id)
+    delete admin_taxonomy_node_activation_path(taxonomy_node_id: node.id)
     expect(node.reload.active).to be(true)
   end
 
   it "deactivates a normal node" do
     node = create_parent
-    expect { patch deactivate_admin_taxonomy_node_path(id: node.id) }
+    expect { delete admin_taxonomy_node_activation_path(taxonomy_node_id: node.id) }
       .to change { node.reload.active }.to(false)
       .and change(AdminAuditLog, :count).by(1)
   end
@@ -81,7 +81,7 @@ RSpec.describe "Admin taxonomy management", type: :request do
     a = create_parent(key: "adm_a", position: 0)
     b = create_parent(key: "adm_b", position: 1)
 
-    patch move_down_admin_taxonomy_node_path(id: a.id)
+    patch admin_taxonomy_node_position_path(taxonomy_node_id: a.id, direction: "down")
     expect(a.reload.position).to be > b.reload.position
   end
 
@@ -90,7 +90,7 @@ RSpec.describe "Admin taxonomy management", type: :request do
     b = create_parent(key: "adm_b", position: 1)
     c = create_parent(key: "adm_c", position: 2)
 
-    patch reorder_admin_taxonomy_nodes_path, params: { keys: %w[adm_c adm_a adm_b] }, as: :json
+    patch admin_taxonomy_order_path, params: { keys: %w[adm_c adm_a adm_b] }, as: :json
     expect(response).to have_http_status(:ok)
     expect([ c, a, b ].map { |n| n.reload.position }).to eq([ 0, 1, 2 ])
   end
@@ -99,14 +99,14 @@ RSpec.describe "Admin taxonomy management", type: :request do
     parent = create_parent(key: "adm_p", position: 0)
     child = TaxonomyNode.create!(key: "adm_pc", kind: "expense", parent_key: "adm_p", name_en: "C", name_fr: "C")
 
-    patch reorder_admin_taxonomy_nodes_path, params: { keys: %w[adm_p adm_pc] }, as: :json
+    patch admin_taxonomy_order_path, params: { keys: %w[adm_p adm_pc] }, as: :json
     expect(response).to have_http_status(:unprocessable_entity)
     expect([ parent.reload.position, child.reload.position ]).to eq([ 0, 0 ])
   end
 
   it "renames inline over turbo_stream" do
     node = create_parent
-    patch rename_admin_taxonomy_node_path(id: node.id), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    get edit_admin_taxonomy_node_path(id: node.id), headers: { "Accept" => "text/vnd.turbo-stream.html" }
     expect(response.body).to include("taxonomy_node[name_en]")
 
     patch admin_taxonomy_node_path(id: node.id),
@@ -114,5 +114,27 @@ RSpec.describe "Admin taxonomy management", type: :request do
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
     expect(node.reload.name_en).to eq("Renamed inline")
     expect(response.body).to include("Renamed inline")
+  end
+
+  it "puts the row back when an inline rename is cancelled, and keeps the full edit page" do
+    node = create_parent
+
+    get admin_taxonomy_node_path(id: node.id), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    expect(response.body).not_to include("taxonomy_node[name_en]")
+
+    get edit_admin_taxonomy_node_path(id: node.id)
+    expect(response).to have_http_status(:success)
+    expect(response.body).to include("taxonomy_node[name_en]")
+  end
+
+  it "switches a category back on" do
+    node = create_parent
+    node.update!(active: false)
+
+    post admin_taxonomy_node_activation_path(taxonomy_node_id: node.id)
+
+    expect(node.reload.active).to be(true)
+    expect(AdminAuditLog.last.action).to eq("activate_taxonomy_node")
   end
 end

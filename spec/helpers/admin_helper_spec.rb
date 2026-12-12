@@ -16,4 +16,21 @@ RSpec.describe AdminHelper, type: :helper do
       expect(helper.admin_time(at)).to eq("2026-09-12 10:41")
     end
   end
+
+  describe "#admin_parsed_summary" do
+    it "says what the parser understood in one line" do
+      draft = { "kind" => "debt_out", "transaction_type_name" => "Provisions", "amount" => 15_000.0,
+                "transaction_date" => "2026-09-12" }
+
+      expect(helper.admin_parsed_summary(draft)).to eq("Debt (lent) · Provisions · 15,000 · 2026-09-12")
+      expect(helper.admin_parsed_summary({})).to eq("—")
+    end
+  end
+
+  describe "#admin_source_label" do
+    it "names where a learned phrase came from, falling back to the raw source" do
+      expect(helper.admin_source_label("edit_diff")).to eq("User correction")
+      expect(helper.admin_source_label("brand_new")).to eq("Brand new")
+    end
+  end
 end
