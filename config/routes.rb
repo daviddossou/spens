@@ -169,6 +169,7 @@ Rails.application.routes.draw do
 
       resources :quick_entry_attempts, only: :index
       resources :audit_logs, only: :index
+      resource :system, only: :show, controller: :system
     end
 
     # Stop impersonating — OUTSIDE the admin gate, since current_user is the impersonated

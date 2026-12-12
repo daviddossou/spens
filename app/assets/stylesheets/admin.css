@@ -535,6 +535,20 @@
 .admin-check__status { font-weight: 600; color: #2e7d32; text-align: right; }
 .admin-check__status--warn { color: #7c4400; }
 
+/* --- system health ---------------------------------------------------------- */
+.admin-nowrap { white-space: nowrap; }
+.admin-system__checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); padding: 0; }
+.admin-system__check {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-off-white);
+  border-right: 1px solid var(--color-off-white);
+}
+.admin-system__check .admin-check__status { text-align: left; }
+.admin-check__icon--todo { background: transparent; border: 2px solid var(--color-secondary-20); box-sizing: border-box; }
+.admin-check__status--off { color: var(--text-muted); font-weight: 500; }
 /* --- people (users list and profile) ------------------------------------- */
 .admin-people { display: flex; flex-direction: column; gap: 1.25rem; }
 .admin-people .admin-page__header { margin-bottom: 0; }

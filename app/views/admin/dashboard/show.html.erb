@@ -160,7 +160,7 @@
       <section class="admin-panel" aria-labelledby="pulse-health">
         <div class="admin-pulse__heading">
           <h2 id="pulse-health" class="admin-panel__title"><%= t("admin.pulse.health.title") %></h2>
-          <%= link_to t("admin.nav.errors"), solid_errors_path, class: "admin-pulse__link" %>
+          <%= link_to t("admin.pulse.health.details"), admin_system_path, class: "admin-pulse__link" %>
         </div>
         <ul class="admin-list">
           <% @health.each do |check| %>
