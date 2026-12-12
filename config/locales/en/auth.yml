@@ -2,6 +2,9 @@ en:
   auth:
     rate_limited: "Too many attempts. Try again in a few minutes."
     turnstile_failed: "The anti-bot check failed. Please try again."
+    turnstile:
+      pending: "Checking you're not a robot… Your request will go through on its own."
+      unavailable: "The anti-bot check couldn't load. Check your connection, then tap again."
     sessions:
       sign_in: "Sign In"
       or: "Or"
