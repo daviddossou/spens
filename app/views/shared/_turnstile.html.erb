@@ -1,3 +1,8 @@
 <% if Turnstile.enabled? %>
-  <div data-controller="turnstile" data-turnstile-sitekey-value="<%= Turnstile.site_key %>"></div>
+  <div data-controller="turnstile" data-turnstile-sitekey-value="<%= Turnstile.site_key %>"
+       data-turnstile-pending-value="<%= t("auth.turnstile.pending") %>"
+       data-turnstile-unavailable-value="<%= t("auth.turnstile.unavailable") %>">
+    <div data-turnstile-target="widget"></div>
+    <p class="form-suggestion" role="status" aria-live="polite" hidden data-turnstile-target="status"></p>
+  </div>
 <% end %>
