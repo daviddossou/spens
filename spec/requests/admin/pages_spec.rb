@@ -15,10 +15,10 @@ RSpec.describe "Admin pages render", type: :request do
     create(:quick_entry_attempt, user: other, space: other.spaces.first, text: "2000 zoomzoom")
   end
 
-  it "renders the dashboard with metrics" do
+  it "renders Pulse" do
     get admin_root_path
     expect(response).to have_http_status(:success)
-    expect(response.body).to include(I18n.t("admin.dashboard.title"))
+    expect(response.body).to include(I18n.t("admin.pulse.title"))
   end
 
   it "renders each list and detail page" do

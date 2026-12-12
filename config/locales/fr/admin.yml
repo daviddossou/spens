@@ -7,7 +7,7 @@ fr:
     time_ago: "il y a %{time}"
     not_authorized: "Vous n'avez pas accès à l'espace d'administration."
     nav:
-      dashboard: "Tableau de bord"
+      dashboard: "Vue d'ensemble"
       users: "Utilisateurs"
       errors: "Erreurs"
       audit: "Journal d'audit"
@@ -70,12 +70,6 @@ fr:
       transfer: "Transfert"
       debt_in: "Dette (emprunté)"
       debt_out: "Dette (prêté)"
-    counts:
-      users: "Utilisateurs"
-      spaces: "Espaces"
-      transactions: "Transactions"
-      accounts: "Comptes"
-      debts: "Dettes"
     actions:
       impersonate_start: "Début d'usurpation"
       impersonate_stop: "Fin d'usurpation"
@@ -102,18 +96,150 @@ fr:
       prev: "Précédent"
       next: "Suivant"
       page: "Page %{n}"
-    dashboard:
-      title: "Tableau de bord"
-      inbox_summary: "%{corrections} corrections et %{candidates} candidats vous attendent."
-      inbox_corrections: "Corrections à traiter"
-      view_all_corrections: "Voir les %{count} corrections"
-      system: "Système"
-      attempts_total: "Saisies"
-      vocabulary: "Vocabulaire appris"
-      top_candidates: "Meilleurs candidats à examiner"
+    pulse:
+      title: "Vue d'ensemble"
+      internal_excluded: "comptes internes exclus"
+      internal_included: "comptes internes inclus"
+      include_internal: "Inclure les comptes internes"
+      exclude_internal: "Exclure les comptes internes"
+      visitor: "Un visiteur"
+      platforms:
+        native: "App"
+        web: "Web"
+      now:
+        title: "En ce moment"
+        caption:
+          one: "personne active ces 15 dernières minutes"
+          other: "personnes actives ces 15 dernières minutes"
+        empty: "Personne ces 15 dernières minutes."
+      today:
+        title: "Aujourd'hui"
+        hint: "comparé à la moyenne des %{days} derniers jours à la même heure"
+        metrics:
+          active_people: "Personnes actives"
+          sign_ups: "Inscriptions"
+          transactions: "Transactions ajoutées"
+          quick_add_kept: "Saisies rapides gardées telles quelles"
+          statement_imports: "Imports de relevés"
+      trend:
+        none: "pas encore de données"
+        same: "≈ moyenne %{average}"
+        up: "↑ %{diff} vs %{average}"
+        down: "↓ %{diff} vs %{average}"
+      daily:
+        title: "Personnes actives par jour"
+        hint: "%{days} derniers jours · pic %{peak}"
+        summary: "Personnes actives par jour sur les %{days} derniers jours : pic %{peak}, %{today} aujourd'hui."
+        bar: "%{date} : %{count}"
+        today: "Aujourd'hui"
+      funnel:
+        title: "Inscrits des %{days} derniers jours"
+        posthog: "Entonnoir complet dans PostHog ↗"
+        steps:
+          signed_up: "Inscrits"
+          confirmed: "E-mail confirmé"
+          onboarded: "Onboarding terminé"
+          first_account: "Premier compte ajouté"
+          first_transaction: "Première transaction ajoutée"
+          came_back: "Revenus un autre jour"
+      feed:
+        title: "Ce qui se passe"
+        filter: "Filtrer l'activité"
+        empty: "Rien pour l'instant."
+        filters:
+          all: "Tout"
+          sign_ups: "Inscriptions"
+          money: "Argent"
+          problems: "Problèmes"
+      follow_ups:
+        title: "À relancer"
+        stuck_in_onboarding:
+          title: "Bloqués à l'onboarding"
+          hint: "Inscrits ces 30 derniers jours, commencé il y a plus de 2 jours"
+        no_transaction:
+          title: "Aucune transaction"
+          hint: "Inscrits ces 30 derniers jours"
+        gone_quiet:
+          title: "Devenus silencieux"
+          hint: "Ont utilisé l'app, plus rien depuis 14 jours"
+      health:
+        title: "Système"
+        not_tracked: "Non suivi ici"
+        app_errors:
+          label: "Nouvelles erreurs, 24 h"
+          value:
+            one: "%{count} nouvelle"
+            other: "%{count} nouvelles"
+        failed_jobs:
+          label: "Tâches de fond en échec"
+          value:
+            one: "%{count} en échec"
+            other: "%{count} en échec"
+        failed_imports:
+          label: "Imports de relevés échoués, 7 jours"
+          value:
+            one: "%{count} échoué"
+            other: "%{count} échoués"
+        bot_check:
+          label: "Contrôle anti-robot, aujourd'hui"
+          value: "%{blocked} bloqués · %{signed_up} inscriptions"
+    activity:
+      events:
+        app_opened: "a ouvert l'app"
+        user_signed_up: "s'est inscrit"
+        user_signed_in: "s'est connecté"
+        email_confirmed: "a confirmé son e-mail"
+        onboarding_completed: "a terminé l'onboarding"
+        onboarding_step_failed: "a rencontré une erreur pendant l'onboarding"
+        invitation_accepted: "a rejoint un espace partagé"
+        transaction_created: "a ajouté une transaction"
+        transaction_created_quick_add: "a ajouté une transaction par saisie rapide"
+        transaction_updated: "a modifié une transaction"
+        transaction_deleted: "a supprimé une transaction"
+        quick_entry_resolved:
+          kept: "a gardé une saisie rapide telle quelle"
+          edited: "a corrigé une saisie rapide"
+          deleted: "a supprimé une saisie rapide"
+          other: "a laissé une saisie rapide sans réponse"
+        statement_import_started: "a commencé un import de relevé"
+        statement_import_saved:
+          one: "a enregistré un import de relevé (%{count} ligne)"
+          other: "a enregistré un import de relevé (%{count} lignes)"
+        statement_import_undone: "a annulé un import de relevé enregistré"
+        statement_import_rejected: "a vu un import de relevé refusé"
+        statement_import_cancelled: "a abandonné un import de relevé"
+        reminder_sent: "a reçu le rappel du jour"
+        lifecycle_email_opened: "a ouvert un e-mail de Spens"
+        lifecycle_email_clicked: "a cliqué un lien dans un e-mail de Spens"
+        lifecycle_email_returned: "est revenu depuis un e-mail"
+        turnstile_failed: "a été bloqué par le contrôle anti-robot à l'inscription"
+        account_deleted: "a supprimé son compte"
+        milestone: "a atteint « %{milestone} »"
+        page_viewed: "était sur %{page}"
+      milestones:
+        first_account: "premier compte"
+        first_transaction: "première transaction"
+        first_goal: "premier objectif"
+        first_saving: "première épargne"
+        budget_complete: "budget complet"
+        month_2: "deuxième mois"
+      pages:
+        home: "l'accueil"
+        transactions: "les transactions"
+        budgets: "le budget"
+        budget_items: "le budget"
+        budget_entries: "le budget"
+        analytics: "les analyses"
+        goals: "les objectifs"
+        debts: "les dettes"
+        accounts: "les comptes"
+        statement_imports: "un import de relevé"
+        onboarding: "l'onboarding"
+        users: "son profil"
+        reminders: "les réglages de rappel"
+        spaces: "les espaces"
+        admin: "l'admin"
     vocab:
-      aliases: "Alias"
-      keywords: "Mots-clés"
       alias: "Alias"
       keyword: "Mot-clé"
       type: "Type"

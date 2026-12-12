@@ -66,6 +66,47 @@ module AdminHelper
     }
   end
 
+  # "Awa K.", or the e-mail when there's no name; a visitor when there's no user at all.
+  def admin_person_name(user)
+    return t("admin.pulse.visitor") if user.nil?
+
+    [ user.first_name, user.last_name.to_s.first.presence&.then { "#{_1}." } ].compact_blank.join(" ").presence || user.email
+  end
+
+  def admin_initials(user)
+    [ user&.first_name, user&.last_name ].compact_blank.map { _1.first.upcase }.join.presence || "?"
+  end
+
+  # Clock time today, date and time before.
+  def admin_clock(time)
+    time.to_date == Time.current.to_date ? time.strftime("%H:%M") : time.strftime("%d/%m %H:%M")
+  end
+
+  # "↑ 2 vs 7" against the past average, with a tone; arrows carry the meaning, not the colour.
+  def admin_trend(metric)
+    return [ t("admin.pulse.trend.none"), :neutral ] if metric.value.nil? || metric.average.nil?
+
+    diff = (metric.value - metric.average).round(1)
+    average = admin_metric_value(metric.average, metric.percent)
+    if diff.abs < 1 then [ t("admin.pulse.trend.same", average: average), :neutral ]
+    elsif diff.positive? then [ t("admin.pulse.trend.up", diff: admin_metric_value(diff, metric.percent), average: average), :up ]
+    else [ t("admin.pulse.trend.down", diff: admin_metric_value(diff.abs, metric.percent), average: average), :down ]
+    end
+  end
+
+  def admin_metric_value(value, percent = false)
+    return "—" if value.nil?
+
+    number = number_with_delimiter(value % 1 == 0 ? value.to_i : value)
+    percent ? "#{number} %" : number
+  end
+
+  # The PostHog project, for what the admin leaves to PostHog (full funnels, browser errors).
+  def admin_posthog_url
+    project_id = ENV["POSTHOG_PROJECT_ID"].presence || Rails.application.credentials.dig(:posthog, :project_id)
+    "https://us.posthog.com/project/#{project_id}" if project_id.present?
+  end
+
   # Compact timestamp that scans fast on monitor screens: relative under a day, date after.
   def admin_time(time)
     return "—" if time.blank?
