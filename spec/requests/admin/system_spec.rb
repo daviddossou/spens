@@ -23,6 +23,20 @@ RSpec.describe "Admin system health", type: :request do
                                      "Unreadable PDF", I18n.t("admin.actions.grant_admin"))
   end
 
+  it "lists browser errors by cause when PostHog is set up" do
+    query = instance_double(ActivityEvents::PosthogQuery, rows: [
+      [ 1.hour.ago.utc.iso8601, "TypeError", "Cannot read properties of null", "/fr/dashboard", "person-a", 2 ],
+      [ 2.hours.ago.utc.iso8601, "Error", "Script error.", "/guide", "person-b", 5 ]
+    ])
+    allow(ActivityEvents::PosthogQuery).to receive_messages(configured?: true, new: query)
+
+    get admin_system_path
+
+    expect(response.body).to include(I18n.t("admin.system.browser.title"), "Cannot read properties of null",
+                                     I18n.t("admin.system.browser.kinds.external"),
+                                     I18n.t("admin.system.checks.browser_errors.status", app: 2))
+  end
+
   it "switches period" do
     get admin_system_path(period: "30d")
 

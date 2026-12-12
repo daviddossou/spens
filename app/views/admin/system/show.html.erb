@@ -27,7 +27,7 @@
         <div class="admin-list__text">
           <span class="admin-list__title"><%= t("admin.system.checks.#{check.key}.label") %></span>
           <span class="<%= class_names("admin-check__status", "admin-check__status--warn" => !check.ok, "admin-check__status--off" => !tracked) %>">
-            <% if check.key == :browser_errors %>
+            <% if check.key == :browser_errors && check.figures.nil? %>
               <% if (posthog = admin_posthog_url) %>
                 <%= link_to t("admin.system.checks.browser_errors.link"), "#{posthog}/error_tracking", target: "_blank", rel: "noopener", class: "admin-pulse__link" %>
               <% else %>
@@ -42,7 +42,7 @@
           <% if check.figures && I18n.exists?("admin.system.checks.#{check.key}.detail") %>
             <span class="admin-pulse__muted"><%= t("admin.system.checks.#{check.key}.detail", **check.figures.transform_values { _1.nil? ? "—" : _1 }) %></span>
           <% elsif check.key == :browser_errors %>
-            <span class="admin-pulse__muted"><%= t("admin.system.checks.browser_errors.detail") %></span>
+            <span class="admin-pulse__muted"><%= t("admin.system.checks.browser_errors.untracked_detail") %></span>
           <% end %>
         </div>
       </div>
@@ -80,6 +80,72 @@
       <p class="admin-empty"><%= t("admin.system.errors.empty") %></p>
     <% end %>
   </section>
+
+  <% if @browser_errors&.available? %>
+    <section aria-labelledby="system-browser-errors">
+      <div class="admin-pulse__heading">
+        <h2 id="system-browser-errors" class="admin-panel__title"><%= t("admin.system.browser.title") %></h2>
+        <% if (posthog = admin_posthog_url) %>
+          <%= link_to t("admin.system.checks.browser_errors.link"), "#{posthog}/error_tracking", target: "_blank", rel: "noopener", class: "admin-pulse__link" %>
+        <% end %>
+      </div>
+      <% groups = @browser_errors.groups %>
+      <% if groups.any? %>
+        <div class="admin-table-wrap"><table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col"><%= t("admin.system.browser.error") %></th>
+              <th scope="col"><%= t("admin.system.browser.seen") %></th>
+              <th scope="col"><%= t("admin.system.browser.people") %></th>
+              <th scope="col"><%= t("admin.system.browser.page") %></th>
+              <th scope="col"><%= t("admin.system.browser.last") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% groups.each do |group| %>
+              <tr>
+                <td>
+                  <span class="admin-pulse__who"><%= group.type.presence || "Error" %></span>
+                  <span class="<%= class_names("admin-check__status", "admin-check__status--warn" => group.kind == :app, "admin-check__status--off" => group.kind == :noise) %>"><%= t("admin.system.browser.kinds.#{group.kind}") %></span>
+                  <div class="admin-pulse__muted"><%= group.message %></div>
+                </td>
+                <td><%= group.occurrences %></td>
+                <td><%= group.people %></td>
+                <td class="admin-pulse__muted"><%= group.page %></td>
+                <td class="admin-nowrap admin-pulse__muted"><%= admin_time(group.last_seen) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table></div>
+      <% else %>
+        <p class="admin-empty"><%= t("admin.system.browser.empty") %></p>
+      <% end %>
+
+      <h3 class="admin-panel__title"><%= t("admin.system.browser.trend") %></h3>
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col"><%= t("admin.system.browser.week") %></th>
+            <% Admin::BrowserErrors::KINDS.each do |kind| %>
+              <th scope="col"><%= t("admin.system.browser.kinds.#{kind}") %></th>
+            <% end %>
+            <th scope="col"><%= t("admin.system.browser.people") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @browser_errors.trend.reverse_each do |week| %>
+            <tr>
+              <td class="admin-nowrap"><%= l(week.starts_on, format: :short) %></td>
+              <% Admin::BrowserErrors::KINDS.each do |kind| %>
+                <td><%= week.counts[kind] %></td>
+              <% end %>
+              <td><%= week.people %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table></div>
+    </section>
+  <% end %>
 
   <div class="admin-pulse__row">
     <section class="admin-panel admin-pulse__wide" aria-labelledby="system-imports">

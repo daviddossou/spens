@@ -195,7 +195,9 @@ en:
         browser_errors:
           label: "Browser errors"
           link: "Open in PostHog ↗"
-          detail: "Recorded by PostHog only"
+          status: "%{app} from the app"
+          detail: "%{people} people hit · %{total} in all"
+          untracked_detail: "Recorded by PostHog only"
         background_jobs:
           label: "Background jobs"
           status: "%{failed} failed"
@@ -227,6 +229,20 @@ en:
         seen: "Seen"
         last: "Last"
         empty: "No unresolved errors in this period."
+      browser:
+        title: "Browser errors"
+        error: "Error"
+        seen: "Seen"
+        people: "People"
+        page: "Main page"
+        last: "Last"
+        empty: "No browser errors in this period."
+        trend: "Last weeks"
+        week: "Week of"
+        kinds:
+          app: "Ours"
+          external: "External"
+          noise: "Noise"
       imports:
         title: "Statement imports"
         empty: "No statement imports in this period."

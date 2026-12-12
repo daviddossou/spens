@@ -40,6 +40,18 @@ RSpec.describe Admin::SystemChecks do
     expect(described_class.new(period: "forever").period).to eq("24h")
   end
 
+  it "reads browser errors from PostHog when it is set up" do
+    allow(Admin::BrowserErrors).to receive(:configured?).and_return(true)
+    browser_errors = instance_double(Admin::BrowserErrors, available?: true, summary: { app: 3, people: 2, total: 9 })
+    allow(Admin::BrowserErrors).to receive(:new).and_return(browser_errors)
+
+    expect(checks[:browser_errors]).to have_attributes(ok: false, figures: { app: 3, people: 2, total: 9 })
+  end
+
+  it "leaves browser errors to PostHog's own page when it is not set up" do
+    expect(checks[:browser_errors]).to have_attributes(ok: true, figures: nil)
+  end
+
   it "flags error alert e-mails that could not be sent" do
     create(:activity_event, user: nil, name: "error_alert_sent", occurred_at: 2.hours.ago)
     create(:activity_event, user: nil, name: "error_alert_failed", occurred_at: 1.hour.ago)

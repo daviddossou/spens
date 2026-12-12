@@ -3,23 +3,24 @@
 module Admin
   # Whether Spens works, over a period: errors, background jobs, statement imports, the
   # messages it sends, the bot check and the quick-add parser. Each check carries its
-  # figures and whether it needs a look. Browser errors only live in PostHog.
+  # figures and whether it needs a look. Browser errors are read from PostHog when it is set up.
   class SystemChecks
     PERIODS = { "24h" => 1.day, "7d" => 7.days, "30d" => 30.days }.freeze
 
     Check = Struct.new(:key, :ok, :figures, keyword_init: true)
 
-    attr_reader :period
+    attr_reader :period, :browser_errors
 
     def initialize(period: nil, now: Time.current)
       @period = period.presence_in(PERIODS.keys) || "24h"
       @now = now
       @window = (now - PERIODS.fetch(@period))..now
+      @browser_errors = BrowserErrors.new(window: @window, now: now) if BrowserErrors.configured?
     end
 
     def call
-      [ app_errors, error_alerts, browser_errors, background_jobs, statement_imports, reminders, lifecycle_emails,
-        bot_check, quick_add ]
+      [ app_errors, error_alerts, browser_errors_check, background_jobs, statement_imports, reminders,
+        lifecycle_emails, bot_check, quick_add ]
     end
 
     # Unresolved errors seen in the period, with their occurrences in it.
@@ -52,8 +53,11 @@ module Admin
       Check.new(key: :error_alerts, ok: failed.zero?, figures: { failed: failed, sent: counts["error_alert_sent"].to_i })
     end
 
-    def browser_errors
-      Check.new(key: :browser_errors, ok: true, figures: nil)
+    def browser_errors_check
+      return Check.new(key: :browser_errors, ok: true, figures: nil) unless browser_errors&.available?
+
+      figures = browser_errors.summary
+      Check.new(key: :browser_errors, ok: figures[:app].zero?, figures: figures)
     end
 
     # Only where Solid Queue runs (production); nil elsewhere.
