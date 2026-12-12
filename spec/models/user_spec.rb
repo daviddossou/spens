@@ -26,6 +26,8 @@
 #  sign_in_count                      :integer          default(0), not null
 #  statement_import_hint_dismissed_at :datetime
 #  time_zone                          :string
+#  tracking_before                    :string
+#  tracking_stop_reason               :string
 #  welcome_email_sent_at              :datetime
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null

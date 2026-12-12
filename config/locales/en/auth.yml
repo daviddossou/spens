@@ -45,6 +45,8 @@ en:
 
     profile:
       edit_profile: "Edit Profile"
+      tracking_before: "Before Spens, how did you track your spending?"
+      tracking_stop_reason: "What made you stop"
       first_name: "First name"
       last_name: "Last name"
       email: "Email"

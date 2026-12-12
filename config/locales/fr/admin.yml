@@ -461,6 +461,20 @@ fr:
       breadcrumb: "Fil d'Ariane"
       joined: "Inscrit le %{date}"
       came_from: "via %{source}"
+      tracked_before: "avant : %{answer}"
+      tracked_before_stopped: "avant : %{answer}, arrêté : %{reason}"
+      tracking_before:
+        notebook: "carnet"
+        spreadsheet: "Excel"
+        other_app: "autre appli"
+        envelopes: "enveloppes"
+        never_tried: "jamais essayé"
+        skipped: "question passée"
+      tracking_stop_reason:
+        too_long: "trop long"
+        forgot: "oubliait de noter"
+        no_point: "ne voyait pas l'intérêt"
+        other: "autre chose"
       open_in_posthog: "Ouvrir dans PostHog ↗"
       progress:
         title: "Progression"

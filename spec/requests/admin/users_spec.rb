@@ -58,6 +58,16 @@ RSpec.describe "Admin users", type: :request do
       expect(response.body).not_to include("Secret lunch", "98765", "98 765")
     end
 
+    it "shows how the person tracked before Spens next to where they came from" do
+      target.update!(tracking_before: "notebook", tracking_stop_reason: "too_long")
+
+      get admin_user_path(id: target.id)
+
+      expect(response.body).to include(CGI.escapeHTML(I18n.t("admin.users.tracked_before_stopped",
+        answer: I18n.t("admin.users.tracking_before.notebook"),
+        reason: I18n.t("admin.users.tracking_stop_reason.too_long"))))
+    end
+
     it "shows which users are internal" do
       target.update!(internal: true)
 

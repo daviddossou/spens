@@ -26,6 +26,14 @@ RSpec.describe Users::ProfileController, type: :request do
   end
 
   describe "PATCH /profile" do
+    it "changes the answers to the onboarding question, and clears them when left blank" do
+      patch profile_path, params: { user: { tracking_before: "spreadsheet", tracking_stop_reason: "forgot" } }
+      expect(user.reload).to have_attributes(tracking_before: "spreadsheet", tracking_stop_reason: "forgot")
+
+      patch profile_path, params: { user: { tracking_before: "", tracking_stop_reason: "" } }
+      expect(user.reload).to have_attributes(tracking_before: nil, tracking_stop_reason: nil)
+    end
+
     it "updates the user profile" do
       patch profile_path, params: { user: { first_name: "Updated" } }
       expect(user.reload.first_name).to eq("Updated")

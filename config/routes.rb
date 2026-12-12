@@ -200,6 +200,7 @@ Rails.application.routes.draw do
       resource :first_days, only: [ :show, :update ]
       resource :balances, only: [ :show, :update ]
       resource :summaries, only: [ :show, :update ]
+      resource :qualification, only: :update
     end
   end
 

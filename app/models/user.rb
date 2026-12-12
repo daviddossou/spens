@@ -26,6 +26,8 @@
 #  sign_in_count                      :integer          default(0), not null
 #  statement_import_hint_dismissed_at :datetime
 #  time_zone                          :string
+#  tracking_before                    :string
+#  tracking_stop_reason               :string
 #  welcome_email_sent_at              :datetime
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null
@@ -60,9 +62,17 @@ class User < ApplicationRecord
   ##
   # Constants
   OTP_VALIDITY = 10.minutes
+  TRACKING_BEFORE = %w[notebook spreadsheet other_app envelopes never_tried skipped].freeze
+  # Ways of tracking people stop; envelopes and never_tried skip the "why did you stop" question.
+  TRACKING_TRIED = %w[notebook spreadsheet other_app].freeze
+  TRACKING_STOP_REASONS = %w[too_long forgot no_point other].freeze
+
+  normalizes :tracking_before, :tracking_stop_reason, with: ->(value) { value.presence }
 
   ##
   # Validations
+  validates :tracking_before, inclusion: { in: TRACKING_BEFORE }, allow_nil: true
+  validates :tracking_stop_reason, inclusion: { in: TRACKING_STOP_REASONS }, allow_nil: true
   validates :email, presence: true, uniqueness: { case_sensitive: false },
                     format: { with: Devise.email_regexp }
   # Last name is optional; it can be filled later in the profile settings.
@@ -128,6 +138,10 @@ class User < ApplicationRecord
   # only this changes.
   def can_use_statement_import?
     true
+  end
+
+  def tracking_tried?
+    TRACKING_TRIED.include?(tracking_before)
   end
 
   private
