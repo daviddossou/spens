@@ -188,6 +188,10 @@ fr:
           label: "Erreurs de l'app"
           status: "%{new} nouvelles"
           detail: "%{occurrences} occurrences"
+        error_alerts:
+          label: "E-mails d'alerte d'erreur"
+          status: "%{failed} en échec"
+          detail: "%{sent} envoyés"
         browser_errors:
           label: "Erreurs du navigateur"
           link: "Ouvrir dans PostHog ↗"

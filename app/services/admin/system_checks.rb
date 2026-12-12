@@ -18,7 +18,7 @@ module Admin
     end
 
     def call
-      [ app_errors, browser_errors, background_jobs, statement_imports, reminders, lifecycle_emails,
+      [ app_errors, error_alerts, browser_errors, background_jobs, statement_imports, reminders, lifecycle_emails,
         bot_check, quick_add ]
     end
 
@@ -43,6 +43,13 @@ module Admin
       fresh = SolidErrors::Error.where(resolved_at: nil, created_at: @window).count
       occurrences = SolidErrors::Occurrence.where(created_at: @window).count
       Check.new(key: :app_errors, ok: fresh.zero?, figures: { new: fresh, occurrences: occurrences })
+    end
+
+    # Tracked outside e-mail, so a broken SMTP still shows here.
+    def error_alerts
+      counts = events(%w[error_alert_sent error_alert_failed]).group(:name).count
+      failed = counts["error_alert_failed"].to_i
+      Check.new(key: :error_alerts, ok: failed.zero?, figures: { failed: failed, sent: counts["error_alert_sent"].to_i })
     end
 
     def browser_errors
