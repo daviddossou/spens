@@ -27,6 +27,15 @@ RSpec.describe CompensateDebtsService do
       .and change { borrowed.transactions.count }.by(1)
   end
 
+  it "describes each movement as an offset with the person" do
+    lent = create(:debt, space: space, name: "David", direction: "lent", total_lent: 45_000)
+    borrowed = create(:debt, space: space, name: "David", direction: "borrowed", total_lent: 270_000)
+
+    described_class.new(DebtRelation.for(lent), user: user).call
+
+    expect([ lent, borrowed ].map { _1.transactions.last.description }).to all(eq("Offset with David"))
+  end
+
   it "does nothing when money flows only one way" do
     lent = create(:debt, space: space, name: "Karim", direction: "lent", total_lent: 100_000)
     relation = DebtRelation.for(lent)
