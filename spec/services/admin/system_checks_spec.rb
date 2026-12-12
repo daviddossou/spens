@@ -40,6 +40,13 @@ RSpec.describe Admin::SystemChecks do
     expect(described_class.new(period: "forever").period).to eq("24h")
   end
 
+  it "flags error alert e-mails that could not be sent" do
+    create(:activity_event, user: nil, name: "error_alert_sent", occurred_at: 2.hours.ago)
+    create(:activity_event, user: nil, name: "error_alert_failed", occurred_at: 1.hour.ago)
+
+    expect(checks[:error_alerts]).to have_attributes(ok: false, figures: { failed: 1, sent: 1 })
+  end
+
   it "flags more bot-check blocks than sign-ups" do
     2.times { create(:activity_event, user: nil, name: "turnstile_failed", occurred_at: 1.hour.ago) }
 

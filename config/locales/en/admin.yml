@@ -183,6 +183,10 @@ en:
           label: "App errors"
           status: "%{new} new"
           detail: "%{occurrences} occurrences"
+        error_alerts:
+          label: "Error alert e-mails"
+          status: "%{failed} failed"
+          detail: "%{sent} sent"
         browser_errors:
           label: "Browser errors"
           link: "Open in PostHog ↗"
