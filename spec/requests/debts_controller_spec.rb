@@ -166,6 +166,16 @@ RSpec.describe DebtsController, type: :request do
         get new_debt_path
         expect(response.body).to include('debt-form')
       end
+
+      it 'labels the amount as lent, in every locale' do
+        get new_debt_path
+        expect(response.body).to include('amount lent')
+        expect(response.body).not_to include('translation_missing')
+
+        get new_debt_path(locale: :fr)
+        expect(response.body).to include('montant prêté')
+        expect(response.body).not_to include('translation_missing')
+      end
     end
 
     context 'with direction=lent parameter' do
