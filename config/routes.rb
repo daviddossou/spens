@@ -35,6 +35,9 @@ Rails.application.routes.draw do
     post "reminder/unsubscribe", to: "reminders#stop"
     resource :push_subscription, only: [ :create, :destroy ]
 
+    # Invitation to the users' WhatsApp group, in the bottom sheet
+    resource :whatsapp_invite, only: [ :show, :update ]
+
     # Lifecycle e-mails (welcome...): open pixel, tracked link, stop link
     get "e/:email/open", to: "email_events#open", as: :email_open
     get "e/:email/click", to: "email_events#click", as: :email_click

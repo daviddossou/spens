@@ -29,6 +29,9 @@
 #  tracking_before                    :string
 #  tracking_stop_reason               :string
 #  welcome_email_sent_at              :datetime
+#  whatsapp_invite_last_shown_at      :datetime
+#  whatsapp_invite_state              :string           default("pending"), not null
+#  whatsapp_invites_shown             :integer          default(0), not null
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null
 #
@@ -66,6 +69,7 @@ class User < ApplicationRecord
   # Ways of tracking people stop; envelopes and never_tried skip the "why did you stop" question.
   TRACKING_TRIED = %w[notebook spreadsheet other_app].freeze
   TRACKING_STOP_REASONS = %w[too_long forgot no_point other].freeze
+  WHATSAPP_INVITE_STATES = %w[pending joined_via_link already_joined never_ask].freeze
 
   normalizes :tracking_before, :tracking_stop_reason, with: ->(value) { value.presence }
 
@@ -73,6 +77,7 @@ class User < ApplicationRecord
   # Validations
   validates :tracking_before, inclusion: { in: TRACKING_BEFORE }, allow_nil: true
   validates :tracking_stop_reason, inclusion: { in: TRACKING_STOP_REASONS }, allow_nil: true
+  validates :whatsapp_invite_state, inclusion: { in: WHATSAPP_INVITE_STATES }
   validates :email, presence: true, uniqueness: { case_sensitive: false },
                     format: { with: Devise.email_regexp }
   # Last name is optional; it can be filled later in the profile settings.

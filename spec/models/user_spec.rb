@@ -29,6 +29,9 @@
 #  tracking_before                    :string
 #  tracking_stop_reason               :string
 #  welcome_email_sent_at              :datetime
+#  whatsapp_invite_last_shown_at      :datetime
+#  whatsapp_invite_state              :string           default("pending"), not null
+#  whatsapp_invites_shown             :integer          default(0), not null
 #  created_at                         :datetime         not null
 #  updated_at                         :datetime         not null
 #

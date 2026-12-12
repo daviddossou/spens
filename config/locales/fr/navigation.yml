@@ -6,6 +6,8 @@ fr:
       learned_words: "Mots appris"
       admin: "Admin"
       install_app: "Installer l'app"
+      whatsapp_group: "Le groupe WhatsApp"
+      whatsapp_join: "Rejoindre"
       contact_support: "Contacter le support"
       log_out: "Se déconnecter"
     bottom_nav:
