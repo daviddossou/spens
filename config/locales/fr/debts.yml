@@ -100,6 +100,9 @@ fr:
         borrowed: "Enregistrer"
       cancel: "Annuler"
     form:
+      amount_label:
+        lent: "montant prêté"
+        borrowed: "montant emprunté"
       direction_label: "Prêt ou emprunt ?"
       direction_lent_title: "J'ai prêté"
       direction_lent_sub: "On me devra"

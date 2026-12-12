@@ -100,6 +100,9 @@ en:
         borrowed: "Save"
       cancel: "Cancel"
     form:
+      amount_label:
+        lent: "amount lent"
+        borrowed: "amount borrowed"
       direction_label: "Loan or debt?"
       direction_lent_title: "I lent"
       direction_lent_sub: "I'll be owed"
