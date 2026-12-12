@@ -1,41 +1,69 @@
 <% content_for(:title, t("admin.users.title")) %>
+<% counts = @directory.counts %>
+<% window = Admin::UserSnapshot.window(Time.current) %>
 
-<div class="admin-page">
-  <header class="admin-page__header">
-    <h1 class="admin-page__title"><%= t("admin.users.title") %></h1>
-    <%= form_with url: admin_users_path, method: :get, class: "admin-search" do |f| %>
-      <%= f.search_field :q, value: params[:q], placeholder: t("admin.users.search"), class: "admin-input" %>
+<div class="admin-page admin-people">
+  <header class="admin-page__header admin-page__header--row">
+    <div>
+      <h1 class="admin-page__title"><%= t("admin.users.title") %></h1>
+      <p class="admin-page__subtitle"><%= t("admin.users.summary", count: counts[nil], internal: counts["internal"]) %></p>
+    </div>
+    <%= form_with url: admin_users_path, method: :get, class: "admin-search", role: "search" do |f| %>
+      <%= f.hidden_field :filter, value: @directory.filter %>
+      <%= f.search_field :q, value: params[:q], placeholder: t("admin.users.search"),
+            "aria-label": t("admin.users.search"), class: "admin-input" %>
       <%= f.submit t("admin.search"), class: "admin-btn admin-btn--sm" %>
     <% end %>
   </header>
 
-  <div class="admin-table-wrap"><table class="admin-table">
-    <thead>
-      <tr>
-        <th scope="col"><%= t("admin.cols.email") %></th>
-        <th scope="col"><%= t("admin.cols.name") %></th>
-        <th scope="col"><%= t("admin.cols.role") %></th>
-        <th scope="col"><%= t("admin.cols.sign_ins") %></th>
-        <th scope="col"><%= t("admin.cols.last_seen") %></th>
-        <th scope="col"><%= t("admin.cols.spaces") %></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @users.each do |user| %>
-        <tr>
-          <td><%= link_to user.email, admin_user_path(id: user.id) %></td>
-          <td><%= [ user.first_name, user.last_name ].compact_blank.join(" ") %></td>
-          <td>
-            <%= admin_badge(user.admin? ? "admin" : "user", tone: user.admin? ? :info : :neutral) %>
-            <% if user.internal? %><%= admin_badge(t("admin.users.internal")) %><% end %>
-          </td>
-          <td><%= user.sign_in_count %></td>
-          <td><%= (user.last_active_at || user.current_sign_in_at)&.to_date || "—" %></td>
-          <td><%= user.memberships.size %></td>
-        </tr>
+  <nav class="admin-pulse__filters" aria-label="<%= t("admin.users.filter") %>">
+    <% [ nil, *Admin::UserDirectory::FILTERS ].each do |filter| %>
+      <%= link_to admin_users_path(filter: filter, q: params[:q].presence),
+            class: class_names("admin-chip-link", "admin-chip-link--active" => @directory.filter == filter),
+            aria: { current: (@directory.filter == filter ? "page" : nil) } do %>
+        <%= t("admin.users.filters.#{filter || 'everyone'}") %> <strong><%= counts[filter] %></strong>
       <% end %>
-    </tbody>
-  </table></div>
+    <% end %>
+  </nav>
 
-  <%= render "admin/shared/pagination" %>
+  <% if @users.any? %>
+    <div class="admin-table-wrap"><table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= t("admin.users.cols.person") %></th>
+          <th scope="col"><%= t("admin.users.cols.stage") %></th>
+          <th scope="col"><%= t("admin.users.cols.last_active") %></th>
+          <th scope="col"><%= t("admin.users.cols.days", days: Admin::UserSnapshot::DAYS) %></th>
+          <th scope="col"><%= t("admin.users.cols.source") %></th>
+          <th scope="col"><%= t("admin.users.cols.platforms") %></th>
+          <th scope="col"><%= t("admin.users.cols.joined") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <% snapshot = @snapshots.fetch(user.id) %>
+          <% source, campaign = Admin::AcquisitionSource.call(user) %>
+          <tr>
+            <td>
+              <%= link_to admin_person_name(user), admin_user_path(id: user.id), class: "admin-pulse__who" %>
+              <% if user.internal? %><%= admin_badge(t("admin.users.internal")) %><% end %>
+              <div class="admin-pulse__muted"><%= user.email %></div>
+            </td>
+            <td><%= admin_stage_badge(snapshot.stage) %></td>
+            <td class="admin-nowrap"><%= admin_last_active(snapshot.last_seen_at || user.last_active_at) %></td>
+            <td><%= admin_activity_strip(window, snapshot.active_days) %></td>
+            <td>
+              <%= t("admin.users.sources.#{source}") %>
+              <% if campaign %><div class="admin-pulse__muted"><%= campaign %></div><% end %>
+            </td>
+            <td class="admin-nowrap"><%= admin_platforms(snapshot.platforms) %></td>
+            <td class="admin-nowrap admin-pulse__muted"><%= l(user.created_at.to_date, format: :short) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table></div>
+    <%= render "admin/shared/pagination" %>
+  <% else %>
+    <p class="admin-empty"><%= t("admin.users.empty") %></p>
+  <% end %>
 </div>

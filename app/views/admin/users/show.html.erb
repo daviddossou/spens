@@ -1,16 +1,37 @@
-<% content_for(:title, @user.email) %>
+<% content_for(:title, admin_person_name(@user)) %>
+<% source, campaign = Admin::AcquisitionSource.call(@user) %>
+<% live = @snapshot.last_seen_at && @snapshot.last_seen_at >= Admin::Pulse::LivePeople::WINDOW.ago %>
 
-<div class="admin-page">
-  <header class="admin-page__header admin-page__header--row">
-    <div>
-      <h1 class="admin-page__title"><%= @user.email %></h1>
-      <p class="admin-page__subtitle">
-        <%= [ @user.first_name, @user.last_name ].compact_blank.join(" ") %>
-        <%= admin_badge(@user.admin? ? "admin" : "user", tone: @user.admin? ? :info : :neutral) %>
-        <% if @user.internal? %><%= admin_badge(t("admin.users.internal")) %><% end %>
-      </p>
+<div class="admin-page admin-pulse">
+  <nav class="admin-breadcrumb" aria-label="<%= t("admin.users.breadcrumb") %>">
+    <%= link_to t("admin.users.title"), admin_users_path %> <span aria-hidden="true">/</span> <%= admin_person_name(@user) %>
+  </nav>
+
+  <header class="admin-panel admin-profile">
+    <div class="admin-profile__who">
+      <span class="admin-avatar admin-avatar--lg" aria-hidden="true"><%= admin_initials(@user) %></span>
+      <div class="admin-profile__text">
+        <div class="admin-profile__name-row">
+          <h1 class="admin-page__title admin-profile__name"><%= [ @user.first_name, @user.last_name ].compact_blank.join(" ").presence || @user.email %></h1>
+          <% if live %><span class="admin-badge admin-badge--success"><span class="admin-dot" aria-hidden="true"></span> <%= t("admin.users.active_now") %></span><% end %>
+          <%= admin_stage_badge(@snapshot.stage) %>
+          <% if @user.admin? %><%= admin_badge("admin", tone: :info) %><% end %>
+          <% if @user.internal? %><%= admin_badge(t("admin.users.internal")) %><% end %>
+        </div>
+        <span class="admin-pulse__muted"><%= [ @user.email, @user.phone_number.presence ].compact.join(" · ") %></span>
+        <span class="admin-pulse__muted">
+          <%= t("admin.users.joined", date: l(@user.created_at.to_date, format: :long)) %>
+          · <%= t("admin.users.came_from", source: t("admin.users.sources.#{source}")) %><%= " “#{campaign}”" if campaign %>
+          <% if @snapshot.platforms.any? %> · <%= admin_platforms(@snapshot.platforms) %><% end %>
+          <% if (space = @user.owned_spaces.first) %> · <%= [ space.locale&.upcase, space.country ].compact.join(" · ") %><% end %>
+        </span>
+      </div>
     </div>
     <div class="admin-actions">
+      <% if (posthog = admin_posthog_url) %>
+        <%= link_to t("admin.users.open_in_posthog"), "#{posthog}/person/#{Analytics.distinct_id(@user)}",
+              target: "_blank", rel: "noopener", class: "admin-btn" %>
+      <% end %>
       <% if @user.internal? %>
         <%= button_to t("admin.users.unmark_internal"), admin_user_internal_flag_path(user_id: @user.id),
               method: :delete, class: "admin-btn" %>
@@ -18,11 +39,6 @@
         <%= button_to t("admin.users.mark_internal"), admin_user_internal_flag_path(user_id: @user.id),
               method: :post, class: "admin-btn",
               form: { data: { turbo_confirm: t("admin.users.confirm_internal") } } %>
-      <% end %>
-      <% unless @user.admin? %>
-        <%= button_to t("admin.users.impersonate"), admin_user_impersonation_path(user_id: @user.id),
-              method: :post, class: "admin-btn admin-btn--primary",
-              form: { data: { turbo_confirm: t("admin.users.confirm_impersonate") } } %>
       <% end %>
       <% if @user.admin? %>
         <%= button_to t("admin.users.revoke_admin"), admin_user_admin_role_path(user_id: @user.id),
@@ -32,67 +48,138 @@
         <%= button_to t("admin.users.grant_admin"), admin_user_admin_role_path(user_id: @user.id),
               method: :post, class: "admin-btn",
               form: { data: { turbo_confirm: t("admin.users.confirm_grant") } } %>
+        <%= button_to t("admin.users.impersonate", name: @user.first_name), admin_user_impersonation_path(user_id: @user.id),
+              method: :post, class: "admin-btn admin-btn--primary",
+              form: { data: { turbo_confirm: t("admin.users.confirm_impersonate") } } %>
       <% end %>
     </div>
   </header>
 
-  <section class="admin-section">
-    <h2 class="admin-section__title"><%= t("admin.users.profile") %></h2>
-    <dl class="admin-details">
-      <div><dt><%= t("admin.cols.phone") %></dt><dd><%= @user.phone_number.presence || "—" %></dd></div>
-      <div><dt><%= t("admin.cols.joined") %></dt><dd><%= @user.created_at.strftime("%Y-%m-%d") %></dd></div>
-      <div><dt><%= t("admin.cols.sign_ins") %></dt><dd><%= @user.sign_in_count %></dd></div>
-      <div><dt><%= t("admin.cols.last_seen") %></dt><dd><%= (@user.last_active_at || @user.current_sign_in_at)&.strftime("%Y-%m-%d %H:%M") || "—" %></dd></div>
-    </dl>
-  </section>
-
-  <section class="admin-section">
-    <h2 class="admin-section__title"><%= t("admin.users.spaces") %></h2>
-    <% if @spaces.any? %>
-      <ul class="admin-pills">
-        <% @spaces.each do |space| %>
-          <li>
-            <span class="admin-pill"><%= space.name %></span>
-            <% if @owned_spaces.include?(space) %><span class="admin-pill__tag"><%= t("admin.users.owner") %></span><% end %>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="admin-empty"><%= t("admin.users.no_spaces") %></p>
-    <% end %>
-  </section>
-
-  <section class="admin-section">
-    <h2 class="admin-section__title"><%= t("admin.users.recent_transactions") %></h2>
-    <%= render "admin/shared/transactions_table", transactions: @recent_transactions %>
-  </section>
-
-  <section class="admin-section">
-    <h2 class="admin-section__title"><%= t("admin.users.debts") %></h2>
-    <% if @debts.any? %>
-      <div class="admin-table-wrap"><table class="admin-table">
-        <thead><tr>
-          <th scope="col"><%= t("admin.cols.name") %></th><th scope="col"><%= t("admin.cols.direction") %></th>
-          <th scope="col"><%= t("admin.cols.status") %></th><th scope="col"><%= t("admin.cols.outstanding") %></th>
-        </tr></thead>
-        <tbody>
-          <% @debts.each do |debt| %>
-            <tr>
-              <td><%= debt.name %></td>
-              <td><%= admin_badge(debt.direction) %></td>
-              <td><%= admin_badge(debt.status, tone: debt.status == "paid" ? :success : :warning) %></td>
-              <td><%= money(debt.remaining_balance, debt.space.currency) %></td>
-            </tr>
+  <div class="admin-pulse__row">
+    <div class="admin-pulse__narrow admin-pulse__stack">
+      <section class="admin-panel" aria-labelledby="profile-progress">
+        <h2 id="profile-progress" class="admin-panel__title"><%= t("admin.users.progress.title") %></h2>
+        <ol class="admin-list">
+          <% @progress.each do |step, reached| %>
+            <li class="admin-list__row">
+              <span class="admin-check">
+                <span class="<%= class_names("admin-check__icon", "admin-check__icon--todo" => !reached) %>" aria-hidden="true"><%= reached ? "✓" : "" %></span>
+                <%= t("admin.users.progress.steps.#{step}") %>
+              </span>
+              <span class="admin-pulse__muted">
+                <% if reached.respond_to?(:to_date) %><%= l(reached.to_date, format: :short) %>
+                <% elsif reached %><%= t("admin.users.progress.done") %>
+                <% else %><%= t("admin.users.progress.not_yet") %><% end %>
+              </span>
+            </li>
           <% end %>
-        </tbody>
-      </table></div>
-    <% else %>
-      <p class="admin-empty"><%= t("admin.users.no_debts") %></p>
-    <% end %>
-  </section>
+        </ol>
+      </section>
 
-  <section class="admin-section">
-    <h2 class="admin-section__title"><%= t("admin.users.recent_attempts") %></h2>
-    <%= render "admin/shared/attempts_table", attempts: @attempts %>
-  </section>
+      <section class="admin-panel" aria-labelledby="profile-engagement">
+        <div class="admin-pulse__heading">
+          <h2 id="profile-engagement" class="admin-panel__title"><%= t("admin.users.engagement.title", days: Admin::UserEngagement::DAYS) %></h2>
+          <span><strong><%= @engagement.active_days.size %></strong> <span class="admin-pulse__muted"><%= t("admin.users.engagement.active_days") %></span></span>
+        </div>
+        <%= admin_activity_strip(@engagement.days, @engagement.active_days) %>
+        <% total = @engagement.by_source.values.sum %>
+        <p class="admin-pulse__muted admin-profile__note"><%= t("admin.users.engagement.added", count: total) %></p>
+        <ul class="admin-legend">
+          <% @engagement.by_source.each do |key, count| %>
+            <li><span class="admin-legend__swatch admin-legend__swatch--<%= key %>" aria-hidden="true"></span><%= t("admin.users.engagement.sources.#{key}") %> <strong><%= count %></strong></li>
+          <% end %>
+        </ul>
+        <% if @engagement.quick_add_answered.positive? %>
+          <p class="admin-pulse__muted admin-profile__note">
+            <%= t("admin.users.engagement.kept", kept: @engagement.quick_add_kept, answered: @engagement.quick_add_answered) %>
+          </p>
+        <% end %>
+      </section>
+
+      <section class="admin-panel" aria-labelledby="profile-reach">
+        <h2 id="profile-reach" class="admin-panel__title"><%= t("admin.users.reach.title") %></h2>
+        <ul class="admin-list">
+          <li class="admin-list__row">
+            <span><%= t("admin.users.reach.reminder") %></span>
+            <span class="admin-pulse__muted">
+              <%= t("admin.users.reach.reminder_#{@reach.reminder}", hour: format("%02d:00", @reach.reminder_hour.to_i)) %>
+            </span>
+          </li>
+          <li class="admin-list__row">
+            <span><%= t("admin.users.reach.push") %></span>
+            <span class="admin-pulse__muted">
+              <%= t("admin.users.reach.devices", count: @reach.push_devices) %><% if @reach.push_last_used_at %> · <%= t("admin.users.reach.last_used", when: admin_time(@reach.push_last_used_at)) %><% end %>
+            </span>
+          </li>
+          <li class="admin-list__row">
+            <span><%= t("admin.users.reach.emails") %></span>
+            <span class="admin-pulse__muted">
+              <% if @reach.emails_unsubscribed_at %>
+                <%= t("admin.users.reach.unsubscribed", date: l(@reach.emails_unsubscribed_at.to_date, format: :short)) %>
+              <% else %>
+                <%= t("admin.users.reach.subscribed") %><% if @reach.last_email_opened_at %> · <%= t("admin.users.reach.last_opened", when: admin_time(@reach.last_email_opened_at)) %><% end %>
+              <% end %>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="admin-panel" aria-labelledby="profile-spaces">
+        <h2 id="profile-spaces" class="admin-panel__title"><%= t("admin.users.spaces") %></h2>
+        <% if @spaces.any? %>
+          <ul class="admin-list">
+            <% @spaces.each do |space| %>
+              <li class="admin-list__row">
+                <span>
+                  <strong><%= space.name %></strong>
+                  <span class="admin-pulse__muted">· <%= space.user_id == @user.id ? t("admin.users.owner") : t("admin.users.member") %> · <%= t("admin.users.members", count: space.memberships.size) %></span>
+                </span>
+                <span class="admin-pulse__muted"><%= space.currency %> · <%= t("admin.users.accounts", count: space.accounts.size) %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="admin-empty"><%= t("admin.users.no_spaces") %></p>
+        <% end %>
+      </section>
+    </div>
+
+    <section class="admin-panel admin-pulse__wide" aria-labelledby="profile-timeline">
+      <div class="admin-pulse__heading">
+        <h2 id="profile-timeline" class="admin-panel__title"><%= t("admin.users.timeline.title", name: @user.first_name) %></h2>
+        <nav class="admin-pulse__filters" aria-label="<%= t("admin.users.timeline.filter") %>">
+          <% [ nil, *Admin::UserTimeline::FILTERS.keys ].each do |filter| %>
+            <%= link_to t("admin.users.timeline.filters.#{filter || 'all'}"), admin_user_path(id: @user.id, timeline: filter),
+                  class: class_names("admin-chip-link", "admin-chip-link--active" => @timeline.filter == filter),
+                  aria: { current: (@timeline.filter == filter ? "page" : nil) } %>
+          <% end %>
+        </nav>
+      </div>
+      <% if @timeline.days.any? %>
+        <% @timeline.days.each do |day, events| %>
+          <h3 class="admin-timeline__day"><%= admin_day_label(day) %></h3>
+          <ul class="admin-feed">
+            <% events.each do |event| %>
+              <li class="admin-feed__row">
+                <span class="admin-pulse__muted"><%= event.occurred_at.in_time_zone.strftime("%H:%M") %></span>
+                <span>
+                  <%= Admin::ActivityLabel.call(event) %>
+                  <% if event.name == "quick_entry_resolved" && event.properties["outcome"] == "edited" %>
+                    · <%= link_to t("admin.users.timeline.see_in_teaching"), admin_corrections_path, class: "admin-pulse__link" %>
+                  <% end %>
+                </span>
+                <% if event.platform.present? %><span class="admin-badge admin-badge--neutral"><%= t("admin.pulse.platforms.#{event.platform}") %></span><% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+        <% if @timeline.earlier_before %>
+          <p><%= link_to t("admin.users.timeline.earlier"), admin_user_path(id: @user.id, timeline: @timeline.filter, before: @timeline.earlier_before),
+                   class: "admin-btn admin-btn--sm" %></p>
+        <% end %>
+      <% else %>
+        <p class="admin-empty"><%= t("admin.users.timeline.empty") %></p>
+      <% end %>
+    </section>
+  </div>
 </div>

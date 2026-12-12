@@ -1,23 +1,23 @@
 # frozen_string_literal: true
 
 module Admin
-  # What an admin does to a user lives in Admin::Users::* (impersonation, admin role,
-  # internal flag).
+  # Who uses Spens and how. What an admin does to a user lives in Admin::Users::*
+  # (impersonation, admin role, internal flag).
   class UsersController < BaseController
     def index
-      scope = User.includes(:memberships).order(created_at: :desc)
-      scope = scope.where("email ILIKE ?", "%#{ActiveRecord::Base.sanitize_sql_like(params[:q])}%") if params[:q].present?
-      @users = paginate(scope)
+      @directory = UserDirectory.new(filter: params[:filter], query: params[:q])
+      @users = paginate(@directory.users)
+      @snapshots = UserSnapshot.for(@users)
     end
 
     def show
       @user = User.find(params[:id])
-      @owned_spaces = @user.owned_spaces
-      @spaces = @user.spaces.includes(:accounts)
-      @recent_transactions = @user.transactions.includes(:transaction_type, :account, :space)
-                                  .order(transaction_date: :desc, created_at: :desc).limit(10)
-      @debts = @user.debts.order(created_at: :desc).limit(10)
-      @attempts = QuickEntryAttempt.where(user: @user).order(created_at: :desc).limit(10)
+      @snapshot = UserSnapshot.for([ @user ]).fetch(@user.id)
+      @progress = UserProgress.new(@user).call
+      @engagement = UserEngagement.new(@user).call
+      @reach = UserReach.new(@user).call
+      @spaces = @user.spaces.includes(:memberships, :accounts)
+      @timeline = UserTimeline.new(@user, filter: params[:timeline], before: params[:before])
     end
   end
 end

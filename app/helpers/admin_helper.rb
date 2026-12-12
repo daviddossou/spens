@@ -23,7 +23,7 @@ module AdminHelper
         admin_nav_item(:users, admin_users_path, "admin/users")
       ] ],
       [ t("admin.nav.health"), [
-        admin_nav_item(:errors, solid_errors_path, nil),
+        admin_nav_item(:system, admin_system_path, "admin/system"),
         admin_nav_item(:audit, admin_audit_logs_path, "admin/audit_logs")
       ] ],
       [ t("admin.nav.workspaces"), [
@@ -189,19 +189,43 @@ module AdminHelper
     other.present? && other != label ? "#{label} · #{other}" : label
   end
 
-  # Money direction for a transaction row: sign + semantic tone, never color alone.
-  OUTFLOW_KINDS = %w[expense transfer_out debt_out].freeze
+  # --- users ---
 
-  def admin_outflow?(txn)
-    OUTFLOW_KINDS.include?(txn.transaction_type&.kind)
+  STAGE_TONES = { "onboarding" => :warning, "no_transaction" => :neutral, "activated" => :info, "habit" => :success }.freeze
+
+  def admin_stage_badge(stage)
+    admin_badge(t("admin.users.stages.#{stage}"), tone: STAGE_TONES.fetch(stage))
   end
 
-  def admin_amount_class(txn)
-    admin_outflow?(txn) ? "admin-amount--out" : "admin-amount--in"
+  # "Active now" (with a dot) within the live window, else how long ago.
+  def admin_last_active(time)
+    return "—" if time.nil?
+    return admin_time(time) if time < Admin::Pulse::LivePeople::WINDOW.ago
+
+    safe_join([ tag.span(class: "admin-dot", aria: { hidden: true }), t("admin.users.active_now") ], " ")
   end
 
-  def admin_signed_amount(txn)
-    "#{admin_outflow?(txn) ? '−' : '+'} #{money(txn.amount, txn.space.currency)}"
+  # One cell per day of `window`, filled on the days in `active_days`.
+  def admin_activity_strip(window, active_days)
+    active = active_days.to_set
+    cells = window.map { |day| tag.span(class: class_names("admin-strip__day", "admin-strip__day--on" => active.include?(day))) }
+    tag.span(safe_join(cells), class: "admin-strip", role: "img",
+                               title: t("admin.users.active_days", count: active.size, days: window.size),
+                               aria: { label: t("admin.users.active_days", count: active.size, days: window.size) })
+  end
+
+  def admin_day_label(day)
+    today = Time.current.to_date
+    if day == today then t("admin.users.timeline.today")
+    elsif day == today - 1 then t("admin.users.timeline.yesterday")
+    else l(day, format: :long)
+    end
+  end
+
+  def admin_platforms(platforms)
+    return "—" if platforms.empty?
+
+    platforms.map { t("admin.pulse.platforms.#{_1}") }.join(" · ")
   end
 
   # --- teaching ---

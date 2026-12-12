@@ -1,0 +1,133 @@
+<% content_for(:title, t("admin.system.title")) %>
+<% warnings = @results.count { !_1.ok } %>
+
+<div class="admin-page admin-pulse">
+  <header class="admin-page__header admin-page__header--row">
+    <div>
+      <h1 class="admin-page__title"><%= t("admin.system.title") %></h1>
+      <p class="admin-page__subtitle">
+        <%= warnings.zero? ? t("admin.system.all_good") : t("admin.system.needs_a_look", count: warnings) %>
+        · <%= t("admin.system.periods.#{@checks.period}") %>
+      </p>
+    </div>
+    <nav class="admin-pulse__filters" aria-label="<%= t("admin.system.period") %>">
+      <% Admin::SystemChecks::PERIODS.each_key do |period| %>
+        <%= link_to t("admin.system.periods.#{period}"), admin_system_path(period: period),
+              class: class_names("admin-chip-link", "admin-chip-link--active" => @checks.period == period),
+              aria: { current: (@checks.period == period ? "page" : nil) } %>
+      <% end %>
+    </nav>
+  </header>
+
+  <section class="admin-panel admin-system__checks" aria-label="<%= t("admin.system.checks_label") %>">
+    <% @results.each do |check| %>
+      <% tracked = check.figures.present? || (check.key == :browser_errors && admin_posthog_url.present?) %>
+      <div class="admin-system__check">
+        <span class="<%= class_names("admin-check__icon", "admin-check__icon--warn" => !check.ok, "admin-check__icon--todo" => !tracked) %>" aria-hidden="true"><%= check.ok && tracked ? "✓" : (check.ok ? "" : "!") %></span>
+        <div class="admin-list__text">
+          <span class="admin-list__title"><%= t("admin.system.checks.#{check.key}.label") %></span>
+          <span class="<%= class_names("admin-check__status", "admin-check__status--warn" => !check.ok, "admin-check__status--off" => !tracked) %>">
+            <% if check.key == :browser_errors %>
+              <% if (posthog = admin_posthog_url) %>
+                <%= link_to t("admin.system.checks.browser_errors.link"), "#{posthog}/error_tracking", target: "_blank", rel: "noopener", class: "admin-pulse__link" %>
+              <% else %>
+                <%= t("admin.system.not_tracked") %>
+              <% end %>
+            <% elsif check.figures.nil? %>
+              <%= t("admin.system.not_tracked") %>
+            <% else %>
+              <%= t("admin.system.checks.#{check.key}.status", **check.figures.transform_values { _1.nil? ? "—" : _1 }) %>
+            <% end %>
+          </span>
+          <% if check.figures && I18n.exists?("admin.system.checks.#{check.key}.detail") %>
+            <span class="admin-pulse__muted"><%= t("admin.system.checks.#{check.key}.detail", **check.figures.transform_values { _1.nil? ? "—" : _1 }) %></span>
+          <% elsif check.key == :browser_errors %>
+            <span class="admin-pulse__muted"><%= t("admin.system.checks.browser_errors.detail") %></span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="system-errors">
+    <div class="admin-pulse__heading">
+      <h2 id="system-errors" class="admin-panel__title"><%= t("admin.system.errors.title") %></h2>
+      <%= link_to t("admin.system.errors.all"), solid_errors_path, class: "admin-pulse__link" %>
+    </div>
+    <% if @errors.any? %>
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col"><%= t("admin.system.errors.error") %></th>
+            <th scope="col"><%= t("admin.system.errors.seen") %></th>
+            <th scope="col"><%= t("admin.system.errors.last") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @errors.each do |error, count, last_seen| %>
+            <tr>
+              <td>
+                <%= link_to error.exception_class, solid_errors.error_path(error), class: "admin-pulse__who" %>
+                <div class="admin-pulse__muted"><%= truncate(error.message, length: 140) %></div>
+              </td>
+              <td><%= count %></td>
+              <td class="admin-nowrap admin-pulse__muted"><%= admin_time(last_seen) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table></div>
+    <% else %>
+      <p class="admin-empty"><%= t("admin.system.errors.empty") %></p>
+    <% end %>
+  </section>
+
+  <div class="admin-pulse__row">
+    <section class="admin-panel admin-pulse__wide" aria-labelledby="system-imports">
+      <h2 id="system-imports" class="admin-panel__title"><%= t("admin.system.imports.title") %></h2>
+      <% if @imports.any? %>
+        <ul class="admin-list">
+          <% @imports.each do |import| %>
+            <li class="admin-list__row">
+              <span class="admin-list__text">
+                <span>
+                  <%= link_to admin_person_name(import.user), admin_user_path(id: import.user_id), class: "admin-pulse__who" %>
+                  <span class="admin-pulse__muted">· <%= t("admin.system.imports.files", count: import.captures.size) %> · <%= admin_time(import.created_at) %></span>
+                </span>
+                <% if import.failed? && import.error.present? %>
+                  <span class="admin-pulse__muted"><%= truncate(import.error, length: 120) %></span>
+                <% end %>
+              </span>
+              <span class="<%= class_names("admin-check__status", "admin-check__status--warn" => import.failed?) %>">
+                <%= t("admin.system.imports.statuses.#{import.status}") %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="admin-empty"><%= t("admin.system.imports.empty") %></p>
+      <% end %>
+    </section>
+
+    <section class="admin-panel admin-pulse__narrow" aria-labelledby="system-audit">
+      <div class="admin-pulse__heading">
+        <h2 id="system-audit" class="admin-panel__title"><%= t("admin.system.audit.title") %></h2>
+        <%= link_to t("admin.system.audit.all"), admin_audit_logs_path, class: "admin-pulse__link" %>
+      </div>
+      <% if @audit_logs.any? %>
+        <ul class="admin-list">
+          <% @audit_logs.each do |log| %>
+            <li class="admin-list__row">
+              <span class="admin-list__text">
+                <span><strong><%= log.admin_user.first_name %></strong> · <%= t("admin.actions.#{log.action}") %></span>
+                <span class="admin-pulse__muted"><%= admin_audit_target(log) %></span>
+              </span>
+              <span class="admin-pulse__muted admin-nowrap"><%= admin_time(log.created_at) %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="admin-empty"><%= t("admin.system.audit.empty") %></p>
+      <% end %>
+    </section>
+  </div>
+</div>
