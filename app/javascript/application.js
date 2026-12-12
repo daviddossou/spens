@@ -3,6 +3,7 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import "lib/page_timing"
 import "lib/analytics_identity"
+import "lib/frame_redirect"
 
 // A tap must show something fast on a slow network: the progress bar after 100ms, not 500.
 Turbo.setProgressBarDelay(100)

@@ -530,6 +530,20 @@ RSpec.describe TransactionsController, type: :request do
         expect(response).to redirect_to("#{transaction_path(id: transaction.id)}")
       end
 
+      it "answers a save from the form frame with a page showing the new values, saved once" do
+        transaction
+        expect do
+          patch transaction_path(id: transaction.id), params: { transaction: { amount: "64.00" } },
+                                                      headers: { "Turbo-Frame" => "transaction_form" }
+        end.not_to change(Transaction, :count)
+        expect(response).to have_http_status(:see_other)
+
+        follow_redirect!
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("64")
+      end
+
       it "sets a success flash" do
         patch transaction_path(id: transaction.id), params: {
           transaction: { amount: "50.00" }
