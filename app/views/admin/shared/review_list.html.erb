@@ -1,10 +1,12 @@
 <% content_for(:title, t("admin.#{controller_name}.title")) %>
 
-<div class="admin-page">
-  <header class="admin-page__header">
-    <h1 class="admin-page__title"><%= t("admin.#{controller_name}.title") %></h1>
-    <p class="admin-page__subtitle"><%= t("admin.#{controller_name}.subtitle") %></p>
-    <%= form_with url: url_for(action: :index), method: :get, class: "admin-search" do |f| %>
+<div class="admin-page admin-teaching">
+  <header class="admin-page__header admin-page__header--row">
+    <div>
+      <h1 class="admin-page__title"><%= t("admin.#{controller_name}.title") %></h1>
+      <p class="admin-page__subtitle"><%= t("admin.#{controller_name}.subtitle") %></p>
+    </div>
+    <%= form_with url: url_for(action: :index), method: :get, class: "admin-search", role: "search" do |f| %>
       <%= f.hidden_field :state, value: @state %>
       <%= f.search_field :q, value: params[:q], placeholder: t("admin.review.search"),
             "aria-label": t("admin.review.search"), class: "admin-input" %>
@@ -12,32 +14,18 @@
     <% end %>
   </header>
 
-  <nav class="admin-tabs">
+  <nav class="admin-pulse__filters" aria-label="<%= t("admin.review.filter") %>">
     <% Admin::Reviewable::STATES.each do |state| %>
       <%= link_to url_for(action: :index, state: state, q: params[:q].presence),
-            class: class_names("admin-tab", "admin-tab--active" => @state == state) do %>
-        <%= t("admin.states.#{state}") %> · <%= number_with_delimiter(@state_counts[state].to_i) %>
+            class: class_names("admin-chip-link", "admin-chip-link--active" => @state == state),
+            aria: { current: (@state == state ? "page" : nil) } do %>
+        <%= t("admin.review.states.#{state}") %> <strong><%= number_with_delimiter(@state_counts[state].to_i) %></strong>
       <% end %>
     <% end %>
   </nav>
 
   <% if @records.any? %>
-    <div class="admin-table-wrap"><table class="admin-table">
-      <thead>
-        <tr>
-          <th scope="col"><%= t("admin.vocab.phrase") %></th>
-          <th scope="col"><%= t("admin.vocab.maps_to") %></th>
-          <th scope="col"><%= t("admin.vocab.source") %></th>
-          <th scope="col"><%= t("admin.vocab.confirmations") %></th>
-          <th scope="col"><%= t("admin.vocab.state") %></th>
-          <th scope="col" class="admin-table__actions"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <%= render partial: "admin/shared/learned_row",
-              collection: @records, as: :row, locals: { samples_by_id: @samples } %>
-      </tbody>
-    </table></div>
+    <%= render partial: "admin/shared/learned_row", collection: @records, as: :row, locals: { samples_by_id: @samples } %>
     <%= render "admin/shared/pagination" %>
   <% else %>
     <p class="admin-empty"><%= t("admin.review.empty", state: t("admin.states.#{@state}")) %></p>

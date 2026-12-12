@@ -200,6 +200,29 @@ module AdminHelper
     "#{admin_outflow?(txn) ? '−' : '+'} #{money(txn.amount, txn.space.currency)}"
   end
 
+  # --- teaching ---
+
+  # What the parser understood, without labels: "Expense · Groceries · 1,000 · 2026-08-15".
+  def admin_parsed_summary(draft)
+    kind = draft["kind"].presence
+    kind &&= admin_known_t("admin.kinds.#{kind}") || kind.humanize
+    amount = number_with_delimiter(draft["amount"].to_d.to_s("F").delete_suffix(".0")) if draft["amount"].present?
+    [ kind, draft["transaction_type_name"], amount, draft["transaction_date"] ].compact_blank.join(" · ").presence || "—"
+  end
+
+  # Where a learned phrase came from, in plain words ("User correction", "AI suggestion").
+  def admin_source_label(source)
+    admin_known_t("admin.vocab.sources.#{source}") || source.to_s.humanize
+  end
+
+  def admin_field_label(field)
+    admin_known_t("admin.corrections.fields.#{field}") || field.to_s.humanize
+  end
+
+  def admin_known_t(key)
+    I18n.exists?(key) ? t(key) : nil
+  end
+
   # Human-friendly target for an audit-log row (the record may since have been deleted).
   def admin_audit_target(log)
     case (target = log.target)

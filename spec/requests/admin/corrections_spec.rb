@@ -18,6 +18,15 @@ RSpec.describe "Admin corrections review", type: :request do
   end
 
   describe "GET /admin/corrections" do
+    it "shows each correction as a card: who, what they typed, what the parser understood and what they changed" do
+      edited_attempt(rules_draft: { "kind" => "expense", "transaction_type_name" => "Courses", "amount" => 7.59 })
+
+      get admin_corrections_path
+
+      card = Nokogiri::HTML(response.body).at_css(".admin-teach-card")
+      expect(card.text.squish).to include("“achat de punaise 7.59”", "Expense · Courses · 7.59", "Courses → Réparations")
+    end
+
     it "lists edited attempts awaiting review" do
       attempt = edited_attempt
       create(:quick_entry_attempt, outcome: "kept") # not listed

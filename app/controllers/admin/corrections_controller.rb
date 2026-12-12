@@ -14,6 +14,8 @@ module Admin
       scope = @state == "pending" ? QuickEntryAttempt.needs_review : QuickEntryAttempt.reviewed
       @attempts = paginate(scope.includes(:user, :space).order(created_at: :desc))
       @hints = @attempts.index_with { |attempt| hint_for(attempt) }
+      @accuracy = QuickAddAccuracy.new.overall
+      @active_phrases = LearnedAlias.global.active.count + LearnedKeyword.global.active.count
     end
   end
 end
