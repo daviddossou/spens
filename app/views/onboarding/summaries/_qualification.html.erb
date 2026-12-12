@@ -1,0 +1,47 @@
+<%# The optional question under the summary. Each choice is its own one-tap form. %>
+<section class="qualification-card" aria-labelledby="qualification-title">
+  <% if card == "thanks" %>
+    <div class="qualification-card__thanks" role="status">
+      <span class="qualification-card__thanks-icon" aria-hidden="true">
+        <%= render Ui::IconComponent.new(:check, stroke_width: 2.8) %>
+      </span>
+      <div class="qualification-card__thanks-text">
+        <p class="qualification-card__thanks-title" id="qualification-title"><%= t('onboarding.qualification.thanks_title') %></p>
+        <p class="qualification-card__thanks-body"><%= t('onboarding.qualification.thanks_text') %></p>
+      </div>
+    </div>
+  <% else %>
+    <div class="qualification-card__top">
+      <span class="qualification-card__eyebrow"><%= t('onboarding.qualification.eyebrow') %></span>
+      <%= button_to t('onboarding.qualification.skip'), onboarding_qualification_path, method: :patch,
+                    params: { question: card == "second" ? 2 : 1, answer: "skipped" },
+                    class: "qualification-card__skip", form_class: "qualification-card__skip-form" %>
+    </div>
+
+    <h2 class="qualification-card__question" id="qualification-title"><%= t('onboarding.qualification.question_1') %></h2>
+    <div class="qualification-card__choices qualification-card__choices--grid">
+      <% (User::TRACKING_BEFORE - [ "skipped" ]).each do |answer| %>
+        <% picked = user.tracking_before == answer %>
+        <%= button_to onboarding_qualification_path, method: :patch, params: { question: 1, answer: answer },
+                      class: "qualification-card__choice#{' is-picked' if picked}",
+                      form_class: "qualification-card__choice-form#{' qualification-card__choice-form--wide' if answer == 'never_tried'}",
+                      aria: { pressed: picked } do %>
+          <% if picked %><%= render Ui::IconComponent.new(:check, classes: "qualification-card__check", stroke_width: 2.8) %><% end %>
+          <%= t("onboarding.qualification.answers_1.#{answer}") %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if card == "second" %>
+      <div class="qualification-card__divider"></div>
+      <h3 class="qualification-card__question qualification-card__question--second"><%= t('onboarding.qualification.question_2') %></h3>
+      <div class="qualification-card__choices">
+        <% User::TRACKING_STOP_REASONS.each do |answer| %>
+          <%= button_to t("onboarding.qualification.answers_2.#{answer}"), onboarding_qualification_path, method: :patch,
+                        params: { question: 2, answer: answer },
+                        class: "qualification-card__choice", form_class: "qualification-card__choice-form" %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

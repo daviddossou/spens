@@ -23,6 +23,24 @@ en:
     invalid_goal: "Choose a goal from the list."
 
   onboarding:
+    qualification:
+      eyebrow: "ONE QUESTION · OPTIONAL"
+      skip: "Skip"
+      question_1: "Before Spens, how did you track your spending?"
+      answers_1:
+        notebook: "A notebook"
+        spreadsheet: "Excel"
+        other_app: "Another app"
+        envelopes: "Envelopes"
+        never_tried: "I've never tried"
+      question_2: "And what made you stop?"
+      answers_2:
+        too_long: "It took too much time"
+        forgot: "I forgot to note things"
+        no_point: "I didn't see the point"
+        other: "Something else"
+      thanks_title: "Thanks, noted."
+      thanks_text: "Your answer helps us build Spens for people like you. You can change it in your profile."
     validations:
       invalid_goal: "%{goals}: this goal doesn't exist. Choose a goal from the list."
     errors:

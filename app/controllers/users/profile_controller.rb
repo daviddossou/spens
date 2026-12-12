@@ -28,6 +28,7 @@ class Users::ProfileController < ApplicationController
   private
 
   def profile_params
-    params.require(:user).permit(:first_name, :last_name, :email, :lifecycle_emails)
+    params.require(:user).permit(:first_name, :last_name, :email, :lifecycle_emails, :tracking_before,
+                                 :tracking_stop_reason)
   end
 end

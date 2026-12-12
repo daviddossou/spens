@@ -21,6 +21,35 @@ RSpec.describe HomeController, type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    describe "the WhatsApp group invitation" do
+      before { allow(WhatsappInvite).to receive(:url).and_return("https://chat.whatsapp.com/spens") }
+
+      it "arms the invitation and keeps the dashboard free of any group card" do
+        get dashboard_path
+
+        expect(response.body).to include('data-controller="whatsapp-invite"', 'name="spens-whatsapp-invite-due"')
+        expect(response.body).not_to include("whatsapp-invite__invite")
+      end
+
+      it "offers the group in the menu whatever the answer" do
+        user.update!(whatsapp_invite_state: "never_ask")
+
+        get dashboard_path
+
+        expect(response.body).not_to include('data-controller="whatsapp-invite"', "spens-whatsapp-invite-due")
+        expect(response.body).to include(whatsapp_invite_path(source: "menu"),
+                                         CGI.escapeHTML(I18n.t("navigation.header.whatsapp_group")))
+      end
+
+      it "leaves the group out entirely without a group link" do
+        allow(WhatsappInvite).to receive(:url).and_return(nil)
+
+        get dashboard_path
+
+        expect(response.body).not_to include("whatsapp-invite", CGI.escapeHTML(I18n.t("navigation.header.whatsapp_group")))
+      end
+    end
+
     it "shows the journey teaser only to a space that went through the new onboarding",
        skip: "journey card hidden for now (home/show.html.erb)" do
       get dashboard_path

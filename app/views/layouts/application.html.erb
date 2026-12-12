@@ -12,6 +12,7 @@
     <%= csp_meta_tag %>
 
     <%= yield :head %>
+    <%= tag.meta(name: "spens-whatsapp-invite-due") if user_signed_in? && WhatsappInvite.new(current_user).due? %>
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">

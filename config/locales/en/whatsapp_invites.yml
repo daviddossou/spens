@@ -1,0 +1,20 @@
+en:
+  whatsapp_invites:
+    show:
+      title: "Join the Spens WhatsApp group"
+      text_html: "Ask your questions, share your tips, help other Spens users. <strong>Nobody talks about their numbers there.</strong>"
+      mention: "The group is just starting, it's still small."
+      join: "Join the group"
+      show_qr: "Show the QR code"
+      already_joined: "I've already joined"
+      never_ask: "Don't ask me again"
+      back: "Back"
+      qr_title: "Let them scan this code"
+      qr_text: "Show your screen: the other person joins the group with their phone's camera."
+      qr_desktop: "Scan with your phone"
+      qr_label: "QR code of the group invitation link"
+      copy: "Copy"
+      copied: "Copied"
+    update:
+      already_joined: "Thanks, see you in the group."
+      never_ask: "Noted, we won't ask again. The group stays in the menu, behind your initial."

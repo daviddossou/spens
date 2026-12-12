@@ -1,0 +1,69 @@
+<% url = WhatsappInvite.url %>
+<%= turbo_frame_tag "modal" do %>
+  <div class="whatsapp-invite"
+       data-controller="whatsapp-invite-sheet"
+       data-whatsapp-invite-sheet-source-value="<%= @source %>"
+       data-whatsapp-invite-sheet-count-value="<%= current_user.whatsapp_invites_shown %>"
+       data-whatsapp-invite-sheet-answer-url-value="<%= whatsapp_invite_path %>"
+       data-whatsapp-invite-sheet-copied-label-value="<%= t('.copied') %>"
+       data-action="bottom-sheet:closed@window->whatsapp-invite-sheet#closed">
+    <section class="whatsapp-invite__invite" data-whatsapp-invite-sheet-target="invite">
+      <span class="whatsapp-invite__icon" aria-hidden="true">
+        <%= render Ui::IconComponent.new(:chat, stroke_width: 1.7) %>
+      </span>
+
+      <div class="whatsapp-invite__copy">
+        <h2 class="whatsapp-invite__title"><%= t('.title') %></h2>
+        <p class="whatsapp-invite__text"><%= t('.text_html') %></p>
+        <p class="whatsapp-invite__mention"><%= t('.mention') %></p>
+      </div>
+
+      <%= link_to url, target: "_blank", rel: "noopener",
+                  class: "btn btn-success btn-lg btn-full-width whatsapp-invite__join",
+                  data: { action: "whatsapp-invite-sheet#join" } do %>
+        <%= t('.join') %>
+        <%= render Ui::IconComponent.new(:external_link, classes: "whatsapp-invite__join-icon") %>
+      <% end %>
+
+      <button type="button" class="whatsapp-invite__show-qr" data-action="whatsapp-invite-sheet#showQr">
+        <%= render Ui::IconComponent.new(:qr_code, classes: "whatsapp-invite__link-icon", stroke_width: 1.8) %>
+        <%= t('.show_qr') %>
+      </button>
+
+      <% if @source == "auto" %>
+        <div class="whatsapp-invite__exits">
+          <% %w[already_joined never_ask].each do |answer| %>
+            <%= button_to t(".#{answer}"), whatsapp_invite_path, method: :patch, params: { answer: answer },
+                          class: "btn btn-outline-secondary btn-lg btn-full-width whatsapp-invite__exit",
+                          form_class: "whatsapp-invite__exit-form",
+                          form: { data: { action: "submit->whatsapp-invite-sheet#answered" } } %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+
+    <section class="whatsapp-invite__qr" data-whatsapp-invite-sheet-target="qr">
+      <button type="button" class="whatsapp-invite__back" data-action="whatsapp-invite-sheet#hideQr">
+        <%= render Ui::IconComponent.new(:chevron_left, classes: "whatsapp-invite__link-icon", stroke_width: 2.2) %>
+        <%= t('.back') %>
+      </button>
+
+      <div class="whatsapp-invite__qr-heading">
+        <h2 class="whatsapp-invite__title"><%= t('.qr_title') %></h2>
+        <p class="whatsapp-invite__text"><%= t('.qr_text') %></p>
+      </div>
+
+      <div class="whatsapp-invite__code"><%= qr_code_svg(url, label: t('.qr_label')) %></div>
+      <p class="whatsapp-invite__scan"><%= t('.qr_desktop') %></p>
+
+      <div class="whatsapp-invite__url">
+        <span class="whatsapp-invite__url-text"><%= url.sub(%r{\Ahttps?://}, "") %></span>
+        <button type="button" class="whatsapp-invite__copy-button" data-url="<%= url %>"
+                data-whatsapp-invite-sheet-target="copyButton" data-action="whatsapp-invite-sheet#copy">
+          <%= render Ui::IconComponent.new(:copy, classes: "whatsapp-invite__link-icon", stroke_width: 1.8) %>
+          <span data-whatsapp-invite-sheet-target="copyLabel"><%= t('.copy') %></span>
+        </button>
+      </div>
+    </section>
+  </div>
+<% end %>

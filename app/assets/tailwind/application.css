@@ -34,11 +34,13 @@
 @import "../stylesheets/components/picker.css";
 @import "../stylesheets/components/progress.css";
 @import "../stylesheets/components/pwa_install.css";
+@import "../stylesheets/components/qualification.css";
 @import "../stylesheets/components/selectable_card.css";
 @import "../stylesheets/components/stat_card.css";
 @import "../stylesheets/components/switcher.css";
 @import "../stylesheets/components/transaction_group.css";
 @import "../stylesheets/components/transaction_item.css";
+@import "../stylesheets/components/whatsapp_invite.css";
 @import "../stylesheets/debts.css";
 @import "../stylesheets/fonts.css";
 @import "../stylesheets/goals.css";

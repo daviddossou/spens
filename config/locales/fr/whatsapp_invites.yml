@@ -1,0 +1,20 @@
+fr:
+  whatsapp_invites:
+    show:
+      title: "Rejoins le groupe WhatsApp de Spens"
+      text_html: "Pose tes questions, partage tes astuces, aide les autres utilisateurs de Spens. <strong>Personne n'y parle de ses chiffres.</strong>"
+      mention: "Le groupe démarre, il est encore petit."
+      join: "Rejoindre le groupe"
+      show_qr: "Voir le QR code"
+      already_joined: "Je l'ai déjà rejoint"
+      never_ask: "Ne plus me demander"
+      back: "Retour"
+      qr_title: "Fais scanner ce code"
+      qr_text: "Montre ton écran : la personne rejoint le groupe avec l'appareil photo de son téléphone."
+      qr_desktop: "Scanne avec ton téléphone"
+      qr_label: "QR code du lien d'invitation au groupe"
+      copy: "Copier"
+      copied: "Copié"
+    update:
+      already_joined: "Merci, à bientôt dans le groupe."
+      never_ask: "C'est noté, on ne te le demandera plus. Le groupe reste dans le menu, derrière ton initiale."

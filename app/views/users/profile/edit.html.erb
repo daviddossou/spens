@@ -31,6 +31,24 @@
         autocomplete: "email"
       ) %>
 
+      <%= render Forms::SelectFieldComponent.new(
+        form: f,
+        field: :tracking_before,
+        options: (User::TRACKING_BEFORE - [ "skipped" ]).map { |answer| [ t("onboarding.qualification.answers_1.#{answer}"), answer ] },
+        label: t('auth.profile.tracking_before'),
+        include_blank: true,
+        searchable: true
+      ) %>
+
+      <%= render Forms::SelectFieldComponent.new(
+        form: f,
+        field: :tracking_stop_reason,
+        options: User::TRACKING_STOP_REASONS.map { |reason| [ t("onboarding.qualification.answers_2.#{reason}"), reason ] },
+        label: t('auth.profile.tracking_stop_reason'),
+        include_blank: true,
+        searchable: true
+      ) %>
+
       <%= render Forms::ToggleFieldComponent.new(
         name: "user[lifecycle_emails]",
         checked: @user.lifecycle_emails?,

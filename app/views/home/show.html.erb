@@ -6,6 +6,10 @@
     <%# Only for spaces that went through the journey's first step (the savings projection). %>
     <%#= render "journey_card" if current_space.monthly_income.present? %>
 
+    <% if WhatsappInvite.new(current_user).due? %>
+      <div hidden data-controller="whatsapp-invite" data-whatsapp-invite-url-value="<%= whatsapp_invite_path(source: 'auto') %>"></div>
+    <% end %>
+
     <% if @reminder_hour %>
       <%= render "reminders/card", membership: @membership, source: "habit", suggested_hour: @reminder_hour %>
     <% end %>

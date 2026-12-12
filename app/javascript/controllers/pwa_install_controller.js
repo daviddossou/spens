@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { detectPlatform, isStandalone } from "lib/platform"
+import { sessionNudge } from "lib/session_nudge"
 
 const STORAGE_KEY = "spens-pwa-install"
 const SNOOZE_DAYS = 14
@@ -13,7 +14,7 @@ export default class extends Controller {
   connect() {
     this.deferredPrompt = null
 
-    if (isStandalone() || !this.shouldNudge()) return
+    if (isStandalone() || !this.shouldNudge() || sessionNudge() === "invite") return
 
     const { os, safari } = detectPlatform()
     if (os === "ios") {

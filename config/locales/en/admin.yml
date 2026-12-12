@@ -461,6 +461,20 @@ en:
       breadcrumb: "Breadcrumb"
       joined: "Joined %{date}"
       came_from: "from %{source}"
+      tracked_before: "before: %{answer}"
+      tracked_before_stopped: "before: %{answer}, stopped: %{reason}"
+      tracking_before:
+        notebook: "notebook"
+        spreadsheet: "Excel"
+        other_app: "another app"
+        envelopes: "envelopes"
+        never_tried: "never tried"
+        skipped: "question skipped"
+      tracking_stop_reason:
+        too_long: "too long"
+        forgot: "forgot to note"
+        no_point: "saw no point"
+        other: "something else"
       open_in_posthog: "Open in PostHog ↗"
       progress:
         title: "Progress"

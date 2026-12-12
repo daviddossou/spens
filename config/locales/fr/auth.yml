@@ -45,6 +45,8 @@ fr:
 
     profile:
       edit_profile: "Mon profil"
+      tracking_before: "Avant Spens, tu suivais tes dépenses comment ?"
+      tracking_stop_reason: "Ce qui t'a fait arrêter"
       first_name: "Prénom"
       last_name: "Nom"
       email: "Email"
