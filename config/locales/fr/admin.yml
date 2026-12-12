@@ -9,7 +9,7 @@ fr:
     nav:
       dashboard: "Vue d'ensemble"
       users: "Utilisateurs"
-      errors: "Erreurs"
+      system: "Système"
       audit: "Journal d'audit"
       teaching: "Apprentissage"
       teaching_tagline: "Comment le parseur apprend"
@@ -164,6 +164,7 @@ fr:
           hint: "Ont utilisé l'app, plus rien depuis 14 jours"
       health:
         title: "Système"
+        details: "Détails"
         not_tracked: "Non suivi ici"
         app_errors:
           label: "Nouvelles erreurs, 24 h"
@@ -183,6 +184,76 @@ fr:
         bot_check:
           label: "Contrôle anti-robot, aujourd'hui"
           value: "%{blocked} bloqués · %{signed_up} inscriptions"
+    system:
+      title: "Santé du système"
+      all_good: "Tout va bien"
+      needs_a_look:
+        one: "%{count} point à regarder"
+        other: "%{count} points à regarder"
+      period: "Période"
+      periods:
+        24h: "Dernières 24 heures"
+        7d: "7 derniers jours"
+        30d: "30 derniers jours"
+      checks_label: "Vérifications"
+      not_tracked: "Non suivi ici"
+      checks:
+        app_errors:
+          label: "Erreurs de l'app"
+          status: "%{new} nouvelles"
+          detail: "%{occurrences} occurrences"
+        browser_errors:
+          label: "Erreurs du navigateur"
+          link: "Ouvrir dans PostHog ↗"
+          detail: "Enregistrées par PostHog uniquement"
+        background_jobs:
+          label: "Tâches de fond"
+          status: "%{failed} en échec"
+          detail: "%{waiting} en attente"
+        statement_imports:
+          label: "Imports de relevés"
+          status: "%{failed} échoués"
+          detail: "%{started} commencés · %{saved} enregistrés"
+        reminders:
+          label: "Rappels quotidiens"
+          status: "%{sent} envoyés"
+          detail: "%{push} push · %{email} e-mail"
+        lifecycle_emails:
+          label: "E-mails de suivi"
+          status: "%{sent} envoyés"
+          detail: "%{opened} ouverts · %{clicked} cliqués"
+        bot_check:
+          label: "Contrôle anti-robot à l'inscription"
+          status: "%{blocked} bloqués"
+          detail: "pour %{signed_up} inscriptions"
+        quick_add:
+          label: "Parseur de saisie rapide"
+          status: "%{kept_rate} % gardées"
+          detail: "%{attempts} saisies · %{edited} corrigées · %{deleted} supprimées"
+      errors:
+        title: "Erreurs récentes de l'app"
+        all: "Toutes les erreurs"
+        error: "Erreur"
+        seen: "Vue"
+        last: "Dernière"
+        empty: "Aucune erreur non résolue sur cette période."
+      imports:
+        title: "Imports de relevés"
+        empty: "Aucun import de relevé sur cette période."
+        files:
+          one: "%{count} fichier"
+          other: "%{count} fichiers"
+        statuses:
+          draft: "Brouillon"
+          reading: "Lecture"
+          ready: "À vérifier"
+          failed: "Échoué"
+          saved: "Enregistré"
+          undone: "Annulé"
+      audit:
+        title: "Actions admin"
+        all: "Journal d'audit complet"
+        empty: "Aucune action admin pour l'instant."
     activity:
       events:
         app_opened: "a ouvert l'app"

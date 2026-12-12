@@ -9,7 +9,7 @@ en:
     nav:
       dashboard: "Pulse"
       users: "Users"
-      errors: "Errors"
+      system: "System"
       audit: "Audit log"
       teaching: "Teaching"
       teaching_tagline: "How the parser learns"
@@ -164,6 +164,7 @@ en:
           hint: "Used the app before, nothing in 14 days"
       health:
         title: "System"
+        details: "Details"
         not_tracked: "Not tracked here"
         app_errors:
           label: "New app errors, 24 h"
@@ -183,6 +184,76 @@ en:
         bot_check:
           label: "Bot check, today"
           value: "%{blocked} blocked · %{signed_up} sign-ups"
+    system:
+      title: "System health"
+      all_good: "All good"
+      needs_a_look:
+        one: "%{count} thing needs a look"
+        other: "%{count} things need a look"
+      period: "Period"
+      periods:
+        24h: "Last 24 hours"
+        7d: "Last 7 days"
+        30d: "Last 30 days"
+      checks_label: "Checks"
+      not_tracked: "Not tracked here"
+      checks:
+        app_errors:
+          label: "App errors"
+          status: "%{new} new"
+          detail: "%{occurrences} occurrences"
+        browser_errors:
+          label: "Browser errors"
+          link: "Open in PostHog ↗"
+          detail: "Recorded by PostHog only"
+        background_jobs:
+          label: "Background jobs"
+          status: "%{failed} failed"
+          detail: "%{waiting} waiting"
+        statement_imports:
+          label: "Statement imports"
+          status: "%{failed} failed"
+          detail: "%{started} started · %{saved} saved"
+        reminders:
+          label: "Daily reminders"
+          status: "%{sent} sent"
+          detail: "%{push} push · %{email} e-mail"
+        lifecycle_emails:
+          label: "Lifecycle e-mails"
+          status: "%{sent} sent"
+          detail: "%{opened} opened · %{clicked} clicked"
+        bot_check:
+          label: "Bot check at sign-up"
+          status: "%{blocked} blocked"
+          detail: "for %{signed_up} sign-ups"
+        quick_add:
+          label: "Quick-add parser"
+          status: "%{kept_rate} % kept"
+          detail: "%{attempts} attempts · %{edited} corrected · %{deleted} deleted"
+      errors:
+        title: "Recent app errors"
+        all: "All app errors"
+        error: "Error"
+        seen: "Seen"
+        last: "Last"
+        empty: "No unresolved errors in this period."
+      imports:
+        title: "Statement imports"
+        empty: "No statement imports in this period."
+        files:
+          one: "%{count} file"
+          other: "%{count} files"
+        statuses:
+          draft: "Draft"
+          reading: "Reading"
+          ready: "To review"
+          failed: "Failed"
+          saved: "Saved"
+          undone: "Undone"
+      audit:
+        title: "Admin actions"
+        all: "Full audit log"
+        empty: "No admin actions yet."
     activity:
       events:
         app_opened: "opened the app"

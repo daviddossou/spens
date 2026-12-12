@@ -23,7 +23,7 @@ module AdminHelper
         admin_nav_item(:users, admin_users_path, "admin/users")
       ] ],
       [ t("admin.nav.health"), [
-        admin_nav_item(:errors, solid_errors_path, nil),
+        admin_nav_item(:system, admin_system_path, "admin/system"),
         admin_nav_item(:audit, admin_audit_logs_path, "admin/audit_logs")
       ] ],
       [ t("admin.nav.workspaces"), [
