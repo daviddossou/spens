@@ -35,17 +35,21 @@ module AdminHelper
   def teaching_nav_groups
     counts = admin_pending_counts
     dictionary = controller_path == "admin/learned_aliases" && params[:state] == "active"
+    keyword_dictionary = controller_path == "admin/learned_keywords" && params[:state] == "active"
     [
       [ t("admin.nav.to_review"), [
         admin_nav_item(:corrections, admin_corrections_path, "admin/corrections", count: counts[:corrections]),
         admin_nav_item(:aliases, admin_learned_aliases_path, "admin/learned_aliases",
                        count: counts[:aliases], active: !dictionary),
-        admin_nav_item(:keywords, admin_learned_keywords_path, "admin/learned_keywords", count: counts[:keywords]),
+        admin_nav_item(:keywords, admin_learned_keywords_path, "admin/learned_keywords",
+                       count: counts[:keywords], active: !keyword_dictionary),
         admin_nav_item(:gaps, admin_category_gaps_path, "admin/category_gaps")
       ] ],
       [ t("admin.nav.reference"), [
         admin_nav_item(:dictionary, admin_learned_aliases_path(state: "active"), "admin/learned_aliases",
                        active: dictionary),
+        admin_nav_item(:keyword_dictionary, admin_learned_keywords_path(state: "active"), "admin/learned_keywords",
+                       active: keyword_dictionary),
         admin_nav_item(:taxonomy, admin_taxonomy_nodes_path, "admin/taxonomy_nodes"),
         admin_nav_item(:attempts, admin_quick_entry_attempts_path, "admin/quick_entry_attempts")
       ] ]

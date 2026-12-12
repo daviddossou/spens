@@ -17,7 +17,7 @@ module Admin
       if params[:q].present?
         scope = scope.where("phrase ILIKE ?", "%#{ActiveRecord::Base.sanitize_sql_like(params[:q])}%")
       end
-      @state_counts = reviewable_model.global.group(:state).count
+      @state_counts = reviewable_state_counts
       @records = paginate(scope)
       # Utterance samples are review context — only worth the scan for candidates.
       @samples = @state == "candidate" ? sample_utterances(@records) : {}
@@ -25,6 +25,9 @@ module Admin
     end
 
     private
+
+    def reviewable_state_counts = reviewable_model.global.group(:state).count
+
 
     # Best-effort { record.id => [utterance, ...] }: there's no FK from a learned row back to the
     # attempts that taught it, so we scan a recent window of attempts and keep those whose

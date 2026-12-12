@@ -145,7 +145,7 @@ Rails.application.routes.draw do
           resource :rejection, only: [ :create, :destroy ]
         end
       end
-      resources :learned_keywords, only: :index do
+      resources :learned_keywords, only: [ :index, :create, :update ] do
         scope module: :learned_keywords do
           resource :approval, only: :create
           resource :rejection, only: [ :create, :destroy ]

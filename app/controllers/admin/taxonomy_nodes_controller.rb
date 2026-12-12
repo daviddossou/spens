@@ -15,6 +15,8 @@ module Admin
       @children = TaxonomyNode.where(kind: @kind).where.not(parent_key: nil).ordered.group_by(&:parent_key)
       @reference_counts = TransactionType.where(template_key: TaxonomyNode.select(:key)).group(:template_key).count
       @alias_counts = LearnedAlias.global.active.group(:taxonomy_key).count
+      @tree_count = TaxonomyNode.where(active: true).count
+      @gap_count = CategoryGapReport.build.size
 
       if @q.present?
         matches = ->(n) { [ n.name_en, n.name_fr, n.key ].any? { |v| CategoryText.normalize(v).include?(CategoryText.normalize(@q)) } }
@@ -42,7 +44,8 @@ module Admin
       @node.position = next_position(@node)
       if @node.save
         record_admin_action("create_taxonomy_node", target: @node, metadata: { key: @node.key })
-        redirect_to admin_taxonomy_nodes_path(kind: @node.kind), notice: t("admin.taxonomy.created")
+        redirect_to(params[:from] == "gaps" ? admin_category_gaps_path : admin_taxonomy_nodes_path(kind: @node.kind),
+                    notice: t("admin.taxonomy.created"))
       else
         render :new, status: :unprocessable_entity
       end

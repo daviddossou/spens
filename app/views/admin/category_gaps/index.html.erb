@@ -6,6 +6,8 @@
     <p class="admin-page__subtitle"><%= t("admin.gaps.subtitle") %></p>
   </header>
 
+  <%= render "admin/shared/categories_switch", current: :gaps, tree_count: @tree_count, gap_count: @gaps.size %>
+
   <% if @gaps.any? %>
     <% @gaps.each do |gap| %>
       <article class="admin-panel admin-teach-card">
@@ -36,7 +38,7 @@
           <% end %>
           <div class="admin-teach-card__more">
             <%= link_to t("admin.gaps.promote"),
-                  new_admin_taxonomy_node_path(kind: gap.kind, name_en: gap.display_name, name_fr: gap.display_name),
+                  new_admin_taxonomy_node_path(kind: gap.kind, name_en: gap.display_name, name_fr: gap.display_name, from: "gaps"),
                   class: "admin-btn" %>
             <%= button_to t("admin.gaps.dismiss"), admin_category_gaps_dismissals_path(phrase: gap.display_name),
                   method: :post, class: "admin-btn admin-btn--ghost",

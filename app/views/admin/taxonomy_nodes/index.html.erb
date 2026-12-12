@@ -12,6 +12,8 @@
     </div>
   </header>
 
+  <%= render "admin/shared/categories_switch", current: :tree, tree_count: @tree_count, gap_count: @gap_count %>
+
   <div class="admin-teaching__toolbar">
     <nav class="admin-pulse__filters" aria-label="<%= t("admin.taxonomy.kind_filter") %>">
       <% TransactionTaxonomy::KINDS.each do |kind| %>

@@ -1,0 +1,69 @@
+<% content_for(:title, t("admin.keywords.title")) %>
+
+<div class="admin-page admin-teaching">
+  <header class="admin-page__header admin-page__header--row">
+    <div>
+      <h1 class="admin-page__title"><%= t("admin.keywords.title") %></h1>
+      <p class="admin-page__subtitle"><%= t("admin.keywords.subtitle") %></p>
+    </div>
+    <%= form_with url: admin_learned_keywords_path, method: :get, class: "admin-search", role: "search" do |f| %>
+      <%= f.hidden_field :state, value: "active" %>
+      <%= f.search_field :q, value: params[:q], placeholder: t("admin.keywords.search"),
+            "aria-label": t("admin.keywords.search"), class: "admin-input" %>
+      <%= f.submit t("admin.search"), class: "admin-btn admin-btn--sm" %>
+    <% end %>
+  </header>
+
+  <nav class="admin-pulse__filters" aria-label="<%= t("admin.review.filter") %>">
+    <% Admin::Reviewable::STATES.each do |state| %>
+      <%= link_to admin_learned_keywords_path(state: state, q: params[:q].presence),
+            class: class_names("admin-chip-link", "admin-chip-link--active" => @state == state),
+            aria: { current: (@state == state ? "page" : nil) } do %>
+        <%= t("admin.review.states.#{state}") %> <strong><%= number_with_delimiter(@state_counts[state].to_i) %></strong>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <% @dictionary.groups.each do |group| %>
+    <section class="admin-panel admin-dict__cat" aria-labelledby="keywords-<%= group.key %>">
+      <h2 id="keywords-<%= group.key %>" class="admin-dict__name">
+        <%= t("admin.keywords.groups.#{group.key}") %>
+        <span class="admin-dict__count"><%= group.built_in.size + group.learned.size %></span>
+      </h2>
+      <div class="admin-chips">
+        <% group.built_in.each do |keyword, lang| %>
+          <span class="admin-chip admin-chip--built-in" title="<%= t("admin.keywords.built_in") %>">
+            <span class="admin-chip__phrase"><%= keyword %> <small class="admin-chip__lang"><%= lang.upcase %></small></span>
+          </span>
+        <% end %>
+        <% group.learned.each do |row| %>
+          <details class="admin-chip" id="<%= dom_id(row) %>">
+            <summary class="admin-chip__phrase"><%= row.display_phrase.presence || row.phrase %></summary>
+            <div class="admin-chip__menu">
+              <%= form_with url: admin_learned_keyword_path(id: row.id), method: :patch, class: "admin-teach" do |f| %>
+                <%= f.select :kind, options_for_select(LearnedKeyword::KINDS.map { |k| [ t("admin.kinds.#{k}"), k ] }, row.kind),
+                      {}, { "aria-label": t("admin.keywords.move"), class: "admin-input admin-input--sm" } %>
+                <%= f.submit t("admin.keywords.move"), class: "admin-btn admin-btn--sm" %>
+              <% end %>
+              <%= button_to t("admin.keywords.remove"), admin_learned_keyword_rejection_path(learned_keyword_id: row.id), method: :post,
+                    class: "admin-btn admin-btn--danger admin-btn--sm",
+                    form: { data: { turbo_confirm: t("admin.keywords.confirm_remove", phrase: row.phrase) } } %>
+            </div>
+          </details>
+        <% end %>
+        <% if group.kind %>
+          <%= form_with url: admin_learned_keywords_path, method: :post, class: "admin-chip-add" do |f| %>
+            <%= f.hidden_field :kind, value: group.kind %>
+            <%= f.text_field :phrase, placeholder: t("admin.keywords.add_placeholder"),
+                  "aria-label": t("admin.keywords.add_placeholder"), class: "admin-input admin-input--sm" %>
+            <%= f.submit t("admin.keywords.add"), class: "admin-btn admin-btn--sm" %>
+          <% end %>
+        <% end %>
+      </div>
+      <% unless group.kind %>
+        <p class="admin-pulse__muted admin-teaching__note"><%= t("admin.keywords.not_learnable.#{group.key}") %></p>
+      <% end %>
+    </section>
+  <% end %>
+  <p class="admin-pulse__muted"><%= t("admin.keywords.built_in_hint") %></p>
+</div>

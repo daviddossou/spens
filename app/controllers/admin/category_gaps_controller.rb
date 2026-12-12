@@ -9,6 +9,7 @@ module Admin
   class CategoryGapsController < BaseController
     def index
       @gaps = CategoryGapReport.build
+      @tree_count = TaxonomyNode.where(active: true).count
     end
   end
 end

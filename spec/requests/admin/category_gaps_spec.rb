@@ -57,4 +57,18 @@ RSpec.describe "Admin category gaps", type: :request do
     get admin_category_gaps_path
     expect(response.body).not_to include("Loyer</strong>")
   end
+
+  it "links the missing categories and the category tree both ways" do
+    get admin_category_gaps_path
+    expect(Nokogiri::HTML(response.body).css(".admin-pulse__filters a").map { _1[:href] }).to include(admin_taxonomy_nodes_path)
+
+    get admin_taxonomy_nodes_path
+    expect(Nokogiri::HTML(response.body).css(".admin-pulse__filters a").map { _1[:href] }).to include(admin_category_gaps_path)
+  end
+
+  it "comes back to the missing categories after creating one from a gap" do
+    post admin_taxonomy_nodes_path, params: { from: "gaps", taxonomy_node: { key: "tontine", kind: "expense", name_en: "Tontine", name_fr: "Tontine" } }
+
+    expect(response).to redirect_to(admin_category_gaps_path)
+  end
 end
