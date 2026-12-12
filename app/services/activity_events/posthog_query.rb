@@ -7,7 +7,15 @@ module ActivityEvents
     HOST = "https://us.posthog.com"
     TIMEOUT = 60
 
-    def initialize(api_key: setting(:personal_api_key), project_id: setting(:project_id))
+    def self.configured?
+      setting(:personal_api_key).present? && setting(:project_id).present?
+    end
+
+    def self.setting(key)
+      ENV["POSTHOG_#{key.to_s.upcase}"].presence || Rails.application.credentials.dig(:posthog, key)
+    end
+
+    def initialize(api_key: self.class.setting(:personal_api_key), project_id: self.class.setting(:project_id))
       raise ArgumentError, "PostHog personal API key missing (posthog.personal_api_key)" if api_key.blank?
       raise ArgumentError, "PostHog project id missing (posthog.project_id)" if project_id.blank?
 
@@ -26,12 +34,6 @@ module ActivityEvents
       raise Net::HTTPError.new("PostHog query #{response.code}: #{response.body.to_s.first(300)}", response) unless response.is_a?(Net::HTTPSuccess)
 
       JSON.parse(response.body).fetch("results")
-    end
-
-    private
-
-    def setting(key)
-      ENV["POSTHOG_#{key.to_s.upcase}"].presence || Rails.application.credentials.dig(:posthog, key)
     end
   end
 end

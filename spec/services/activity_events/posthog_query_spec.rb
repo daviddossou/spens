@@ -32,4 +32,15 @@ RSpec.describe ActivityEvents::PosthogQuery do
   it "refuses to start without a key" do
     expect { described_class.new(api_key: nil, project_id: "42") }.to raise_error(ArgumentError, /personal API key/)
   end
+
+  it "is configured only with both a key and a project" do
+    allow(ENV).to receive(:[]).and_call_original
+    allow(ENV).to receive(:[]).with("POSTHOG_PERSONAL_API_KEY").and_return("phx_key")
+    allow(ENV).to receive(:[]).with("POSTHOG_PROJECT_ID").and_return(nil)
+
+    expect(described_class.configured?).to be(false)
+
+    allow(ENV).to receive(:[]).with("POSTHOG_PROJECT_ID").and_return("42")
+    expect(described_class.configured?).to be(true)
+  end
 end
