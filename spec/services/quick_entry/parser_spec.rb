@@ -199,6 +199,28 @@ RSpec.describe QuickEntry::Parser do
       expect(parse("3500 groceries by momo").account_name).to eq("Moov Money")
       expect(parse("3500 provisions en espèces", locale: :fr).account_name).to be_nil
     end
+
+    it "matches a single word of an account's name" do
+      create(:account, space: space, name: "Tontine Maman")
+      expect(parse("5000 riz tontine").account_name).to eq("Tontine Maman")
+    end
+
+    it "never turns a misspelling into an approximate account" do
+      create(:account, space: space, name: "NSIA Banque")
+      expect(parse("2000 zem nsai").account_name).to be_nil
+    end
+
+    it "stays blank when the word is shared by several accounts" do
+      create(:account, space: space, name: "Tontine Maman")
+      create(:account, space: space, name: "Tontine Quartier")
+      expect(parse("5000 riz tontine").account_name).to be_nil
+    end
+
+    it "ignores archived accounts" do
+      create(:account, space: space, name: "Tontine Maman", archived_at: Time.current)
+      expect(parse("5000 riz tontine").account_name).to be_nil
+      expect(parse("5000 riz Tontine Maman").account_name).to be_nil
+    end
   end
 
   describe "transfer" do
