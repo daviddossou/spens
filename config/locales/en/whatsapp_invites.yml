@@ -2,7 +2,7 @@ en:
   whatsapp_invites:
     show:
       title: "Join the Spens WhatsApp group"
-      text_html: "Ask your questions, share your tips, help other Spens users. <strong>Nobody talks about their numbers there.</strong>"
+      text_html: "Ask your questions, share your tips, help other Spens users. <strong>This is the fastest way to get help.</strong>"
       mention: "The group is just starting, it's still small."
       join: "Join the group"
       show_qr: "Show the QR code"
