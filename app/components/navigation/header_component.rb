@@ -52,10 +52,6 @@ class Navigation::HeaderComponent < ViewComponent::Base
     current_space&.name
   end
 
-  def whatsapp_group?
-    WhatsappInvite.configured?
-  end
-
   def whatsapp_invite_pending?
     current_user.whatsapp_invite_state == "pending"
   end

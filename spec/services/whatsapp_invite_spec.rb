@@ -7,8 +7,6 @@ RSpec.describe WhatsappInvite do
   let(:now) { Time.zone.local(2026, 12, 12, 10) }
   let(:invite) { described_class.new(user, now: now) }
 
-  before { allow(described_class).to receive(:url).and_return("https://chat.whatsapp.com/spens") }
-
   describe "#due?" do
     it "is due for someone never asked" do
       expect(invite).to be_due
@@ -33,12 +31,6 @@ RSpec.describe WhatsappInvite do
         user.update!(whatsapp_invite_state: state)
         expect(invite).not_to be_due
       end
-    end
-
-    it "is never due without a group link" do
-      allow(described_class).to receive(:url).and_return(nil)
-
-      expect(invite).not_to be_due
     end
   end
 

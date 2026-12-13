@@ -22,8 +22,6 @@ RSpec.describe HomeController, type: :request do
     end
 
     describe "the WhatsApp group invitation" do
-      before { allow(WhatsappInvite).to receive(:url).and_return("https://chat.whatsapp.com/spens") }
-
       it "arms the invitation and keeps the dashboard free of any group card" do
         get dashboard_path
 
@@ -39,14 +37,6 @@ RSpec.describe HomeController, type: :request do
         expect(response.body).not_to include('data-controller="whatsapp-invite"', "spens-whatsapp-invite-due")
         expect(response.body).to include(whatsapp_invite_path(source: "menu"),
                                          CGI.escapeHTML(I18n.t("navigation.header.whatsapp_group")))
-      end
-
-      it "leaves the group out entirely without a group link" do
-        allow(WhatsappInvite).to receive(:url).and_return(nil)
-
-        get dashboard_path
-
-        expect(response.body).not_to include("whatsapp-invite", CGI.escapeHTML(I18n.t("navigation.header.whatsapp_group")))
       end
     end
 

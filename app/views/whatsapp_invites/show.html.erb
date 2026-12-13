@@ -1,4 +1,4 @@
-<% url = WhatsappInvite.url %>
+<% link_url = whatsapp_group_url(locale: nil, via: "link") %>
 <%= turbo_frame_tag "modal" do %>
   <div class="whatsapp-invite"
        data-controller="whatsapp-invite-sheet"
@@ -18,7 +18,7 @@
         <p class="whatsapp-invite__mention"><%= t('.mention') %></p>
       </div>
 
-      <%= link_to url, target: "_blank", rel: "noopener",
+      <%= link_to whatsapp_group_url(locale: nil, via: "button", source: @source), target: "_blank", rel: "noopener",
                   class: "btn btn-success btn-lg btn-full-width whatsapp-invite__join",
                   data: { action: "whatsapp-invite-sheet#join" } do %>
         <%= t('.join') %>
@@ -53,12 +53,12 @@
         <p class="whatsapp-invite__text"><%= t('.qr_text') %></p>
       </div>
 
-      <div class="whatsapp-invite__code"><%= qr_code_svg(url, label: t('.qr_label')) %></div>
+      <div class="whatsapp-invite__code"><%= qr_code_svg(whatsapp_group_url(locale: nil, via: "qr"), label: t('.qr_label')) %></div>
       <p class="whatsapp-invite__scan"><%= t('.qr_desktop') %></p>
 
       <div class="whatsapp-invite__url">
-        <span class="whatsapp-invite__url-text"><%= url.sub(%r{\Ahttps?://}, "") %></span>
-        <button type="button" class="whatsapp-invite__copy-button" data-url="<%= url %>"
+        <span class="whatsapp-invite__url-text"><%= link_url.sub(%r{\Ahttps?://}, "").sub(/\?.*\z/, "") %></span>
+        <button type="button" class="whatsapp-invite__copy-button" data-url="<%= link_url %>"
                 data-whatsapp-invite-sheet-target="copyButton" data-action="whatsapp-invite-sheet#copy">
           <%= render Ui::IconComponent.new(:copy, classes: "whatsapp-invite__link-icon", stroke_width: 1.8) %>
           <span data-whatsapp-invite-sheet-target="copyLabel"><%= t('.copy') %></span>

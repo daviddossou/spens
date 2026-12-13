@@ -57,6 +57,8 @@ Rails.application.routes.draw do
     post "meta/events", to: "meta_events#create", as: :meta_events
     # Short redirects printed in the guide PDF (QR codes + links)
     get "g/:code", to: "short_links#show", as: :short_link
+    # The users' WhatsApp group, through Spens so every way in is counted
+    get "whatsapp-group", to: "whatsapp_groups#show", as: :whatsapp_group
     # Short redirects posted in the WhatsApp training group (one code per message)
     get "c/:code", to: "cohort_links#show", as: :cohort_link
     get "privacy", to: "legal#privacy", as: :privacy

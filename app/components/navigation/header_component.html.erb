@@ -49,14 +49,12 @@
           <% end %>
         <% end %>
 
-        <% if whatsapp_group? %>
-          <%= link_to helpers.whatsapp_invite_path(source: "menu"), class: "app-header__dropdown-item", role: "menuitem",
-                      data: { turbo_frame: "modal", action: "click->navigation--profile-menu#close" } do %>
-            <%= render Ui::IconComponent.new(:chat, classes: "app-header__dropdown-icon") %>
-            <span class="app-header__dropdown-label"><%= t('navigation.header.whatsapp_group') %></span>
-            <% if whatsapp_invite_pending? %>
-              <span class="app-header__dropdown-pill"><%= t('navigation.header.whatsapp_join') %></span>
-            <% end %>
+        <%= link_to helpers.whatsapp_invite_path(source: "menu"), class: "app-header__dropdown-item", role: "menuitem",
+                    data: { turbo_frame: "modal", action: "click->navigation--profile-menu#close" } do %>
+          <%= render Ui::IconComponent.new(:chat, classes: "app-header__dropdown-icon") %>
+          <span class="app-header__dropdown-label"><%= t('navigation.header.whatsapp_group') %></span>
+          <% if whatsapp_invite_pending? %>
+            <span class="app-header__dropdown-pill"><%= t('navigation.header.whatsapp_join') %></span>
           <% end %>
         <% end %>
 

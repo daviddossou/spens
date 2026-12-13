@@ -7,13 +7,7 @@ class WhatsappInvite
   INTERVAL = 7.days
   ANSWERS = { "join" => "joined_via_link", "already_joined" => "already_joined", "never_ask" => "never_ask" }.freeze
 
-  def self.url
-    ENV["WHATSAPP_GROUP_URL"].presence || Rails.application.credentials.dig(:whatsapp, :group_url)
-  end
-
-  def self.configured?
-    url.present?
-  end
+  GROUP_URL = "https://chat.whatsapp.com/I8DWWoxW4wb73gSU9k7klV"
 
   def initialize(user, now: Time.current)
     @user = user
@@ -22,7 +16,6 @@ class WhatsappInvite
 
   # Unanswered, shown fewer than MAX_SHOWN times, the last time at least INTERVAL ago.
   def due?
-    return false unless self.class.configured?
     return false unless @user.whatsapp_invite_state == "pending" && @user.whatsapp_invites_shown < MAX_SHOWN
 
     last = @user.whatsapp_invite_last_shown_at

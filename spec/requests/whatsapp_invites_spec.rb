@@ -6,20 +6,18 @@ RSpec.describe "WhatsappInvites", type: :request do
   include Devise::Test::IntegrationHelpers
 
   let(:user) { create(:user) }
-  let(:group_url) { "https://chat.whatsapp.com/spens" }
-
   before do
     sign_in user, scope: :user
-    allow(WhatsappInvite).to receive(:url).and_return(group_url)
     allow(Analytics).to receive(:track)
   end
 
   describe "GET /whatsapp_invite" do
-    it "shows the invitation with the link, the QR and both exits, and counts it" do
+    it "shows the invitation with the tracked link, the QR and both exits, and counts it" do
       get whatsapp_invite_path(source: "auto")
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include(group_url, "<svg", CGI.escapeHTML(I18n.t("whatsapp_invites.show.already_joined")),
+      expect(response.body).to include(CGI.escapeHTML(whatsapp_group_url(locale: nil, via: "button", source: "auto")),
+                                       "<svg", CGI.escapeHTML(I18n.t("whatsapp_invites.show.already_joined")),
                                        CGI.escapeHTML(I18n.t("whatsapp_invites.show.never_ask")))
       expect(user.reload.whatsapp_invites_shown).to eq(1)
       expect(Analytics).to have_received(:track).with(user, "whatsapp_invite_shown", source: "auto", count: 1)
@@ -39,18 +37,17 @@ RSpec.describe "WhatsappInvites", type: :request do
       get whatsapp_invite_path(source: "menu")
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include(group_url)
+      expect(response.body).to include(CGI.escapeHTML(whatsapp_group_url(locale: nil, via: "button", source: "menu")))
       expect(response.body).not_to include(CGI.escapeHTML(I18n.t("whatsapp_invites.show.never_ask")))
       expect(user.reload.whatsapp_invites_shown).to eq(0)
       expect(Analytics).to have_received(:track).with(user, "whatsapp_invite_shown", source: "menu", count: 0)
     end
 
-    it "does not exist without a group link" do
-      allow(WhatsappInvite).to receive(:url).and_return(nil)
+    it "never shows the WhatsApp address itself, only the Spens redirect" do
+      get whatsapp_invite_path(source: "auto")
 
-      get whatsapp_invite_path(source: "menu")
-
-      expect(response).to have_http_status(:not_found)
+      expect(response.body).not_to include("chat.whatsapp.com")
+      expect(response.body).to include(CGI.escapeHTML(whatsapp_group_url(locale: nil, via: "link")))
     end
   end
 

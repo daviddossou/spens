@@ -4,7 +4,6 @@
 # is due (source "auto", counted); the menu opens it on demand, whatever the user answered.
 class WhatsappInvitesController < ApplicationController
   before_action :authenticate_user!
-  before_action :require_group_url
 
   def show
     @invite = WhatsappInvite.new(current_user)
@@ -25,11 +24,5 @@ class WhatsappInvitesController < ApplicationController
     return head :no_content if answer == "join"
 
     redirect_to dashboard_path, notice: t(".#{answer}"), status: :see_other
-  end
-
-  private
-
-  def require_group_url
-    head :not_found unless WhatsappInvite.configured?
   end
 end
