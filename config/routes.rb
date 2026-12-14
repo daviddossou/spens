@@ -37,6 +37,7 @@ Rails.application.routes.draw do
 
     # Invitation to the users' WhatsApp group, in the bottom sheet
     resource :whatsapp_invite, only: [ :show, :update ]
+    resources :whatsapp_invite_events, only: :create
 
     # Lifecycle e-mails (welcome...): open pixel, tracked link, stop link
     get "e/:email/open", to: "email_events#open", as: :email_open

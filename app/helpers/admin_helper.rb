@@ -88,6 +88,15 @@ module AdminHelper
                                             reason: t("admin.users.tracking_stop_reason.#{user.tracking_stop_reason}"))
   end
 
+  # Nothing while the invitation has never been shown.
+  def admin_whatsapp_invite(user)
+    state = user.whatsapp_invite_state
+    return t("admin.users.whatsapp_invite.#{state}") unless state == "pending"
+    return if user.whatsapp_invites_shown.zero?
+
+    t("admin.users.whatsapp_invite.pending", count: user.whatsapp_invites_shown, max: WhatsappInvite::MAX_SHOWN)
+  end
+
   def admin_initials(user)
     [ user&.first_name, user&.last_name ].compact_blank.map { _1.first.upcase }.join.presence || "?"
   end

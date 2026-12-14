@@ -25,6 +25,27 @@ RSpec.describe Admin::ActivityLabel do
     expect(label("statement_import_saved", "count" => 24)).to eq("saved a statement import (24 lines)")
   end
 
+  it "reads the summary question's answers with the profile's words" do
+    expect(label("qualification_answered", "question" => 1, "answer" => "notebook"))
+      .to eq("said they tracked spending before with: notebook")
+    expect(label("qualification_answered", "question" => 2, "answer" => "too_long"))
+      .to eq("said they stopped because: too long")
+  end
+
+  it "tells an automatic WhatsApp invitation from one opened in the menu" do
+    expect(label("whatsapp_invite_shown", "source" => "auto", "count" => 2)).to eq("saw the WhatsApp group invitation (2/3)")
+    expect(label("whatsapp_invite_shown", "source" => "menu", "count" => 0)).to eq("opened the WhatsApp group from the menu")
+  end
+
+  it "says which answer was given to the WhatsApp invitation" do
+    expect(label("whatsapp_invite_answered", "answer" => "never_ask")).to eq("answered “Don't ask me again”")
+  end
+
+  it "says how the WhatsApp group link was opened" do
+    expect(label("whatsapp_group_link_opened", "via" => "qr")).to eq("opened the WhatsApp group link (QR code)")
+    expect(label("whatsapp_group_link_opened", "via" => "?")).to eq("opened the WhatsApp group link (direct)")
+  end
+
   it "falls back to the event's own name" do
     expect(label("reminder_enabled")).to eq("reminder enabled")
   end

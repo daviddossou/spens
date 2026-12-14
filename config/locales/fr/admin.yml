@@ -293,6 +293,28 @@ fr:
         account_deleted: "a supprimé son compte"
         milestone: "a atteint « %{milestone} »"
         page_viewed: "était sur %{page}"
+        qualification_viewed: "a vu la question « avant Spens »"
+        qualification_answered:
+          before: "a dit suivre ses dépenses avant avec : %{answer}"
+          stopped: "a dit avoir arrêté : %{reason}"
+        qualification_skipped: "a passé la question « avant Spens »"
+        whatsapp_invite_shown:
+          auto: "a vu l'invitation au groupe WhatsApp (%{count}/3)"
+          menu: "a ouvert le groupe WhatsApp depuis le menu"
+        whatsapp_invite_answered:
+          join: "a touché « Rejoindre le groupe »"
+          already_joined: "a répondu « Je l'ai déjà rejoint »"
+          never_ask: "a répondu « Ne plus me demander »"
+          other: "a répondu à l'invitation au groupe WhatsApp"
+        whatsapp_invite_dismissed: "a fermé l'invitation au groupe WhatsApp sans répondre"
+        whatsapp_invite_qr_viewed: "a affiché le QR code du groupe WhatsApp"
+        whatsapp_invite_link_copied: "a copié le lien du groupe WhatsApp"
+        whatsapp_group_link_opened: "a ouvert le lien du groupe WhatsApp (%{via})"
+        whatsapp_group_via:
+          button: "bouton"
+          qr: "QR code"
+          link: "lien partagé"
+          direct: "accès direct"
       milestones:
         first_account: "premier compte"
         first_transaction: "première transaction"
@@ -475,6 +497,11 @@ fr:
         forgot: "oubliait de noter"
         no_point: "ne voyait pas l'intérêt"
         other: "autre chose"
+      whatsapp_invite:
+        pending: "WhatsApp : invité %{count}/%{max}, pas encore de réponse"
+        joined_via_link: "WhatsApp : a rejoint par le lien"
+        already_joined: "WhatsApp : déjà dans le groupe"
+        never_ask: "WhatsApp : ne plus demander"
       open_in_posthog: "Ouvrir dans PostHog ↗"
       progress:
         title: "Progression"
