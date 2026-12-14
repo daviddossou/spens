@@ -43,4 +43,20 @@ namespace :debts do
     Rails.logger.info "[debts:merge_duplicate_names] merged #{merged} duplicate debt(s)#{' (dry run)' if dry_run}"
     puts "#{dry_run ? 'would merge' : 'merged'} #{merged} duplicate debt(s)"
   end
+
+  desc "Give offset movements saved with a missing-translation description their real one"
+  task repair_compensation_descriptions: :environment do
+    marker = "Translation missing: %.debts.transaction_description.compensation.%"
+    repaired = 0
+    Transaction.joins(:debt).includes(:debt).where("transactions.description LIKE ?", marker).find_each do |txn|
+      # The broken text names the locale it was written in: "Translation missing: fr.debts…".
+      locale = txn.description[/\ATranslation missing: (\w+)\./, 1].presence_in(I18n.available_locales.map(&:to_s))
+      description = I18n.t("debts.transaction_description.compensation.#{txn.debt.direction}",
+                           locale: locale || I18n.default_locale, contact_name: txn.debt.name)
+      txn.update_columns(description: description, updated_at: Time.current)
+      repaired += 1
+    end
+    Rails.logger.info "[debts:repair_compensation_descriptions] repaired #{repaired} movement(s)"
+    puts "repaired #{repaired} offset movement(s)"
+  end
 end

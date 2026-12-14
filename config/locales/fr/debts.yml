@@ -223,6 +223,9 @@ fr:
       debt_out:
         lent: "Prêté à %{contact_name}"
         borrowed: "Remboursé à %{contact_name}"
+      compensation:
+        lent: "Compensation avec %{contact_name}"
+        borrowed: "Compensation avec %{contact_name}"
       debt_writeoff:
         lent: "Créance de %{contact_name} abandonnée"
         borrowed: "Dette envers %{contact_name} effacée"
