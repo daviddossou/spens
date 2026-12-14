@@ -293,6 +293,28 @@ en:
         account_deleted: "deleted their account"
         milestone: "reached “%{milestone}”"
         page_viewed: "was on %{page}"
+        qualification_viewed: "saw the “before Spens” question"
+        qualification_answered:
+          before: "said they tracked spending before with: %{answer}"
+          stopped: "said they stopped because: %{reason}"
+        qualification_skipped: "skipped the “before Spens” question"
+        whatsapp_invite_shown:
+          auto: "saw the WhatsApp group invitation (%{count}/3)"
+          menu: "opened the WhatsApp group from the menu"
+        whatsapp_invite_answered:
+          join: "tapped “Join the group”"
+          already_joined: "answered “I've already joined”"
+          never_ask: "answered “Don't ask me again”"
+          other: "answered the WhatsApp group invitation"
+        whatsapp_invite_dismissed: "closed the WhatsApp group invitation without answering"
+        whatsapp_invite_qr_viewed: "showed the WhatsApp group QR code"
+        whatsapp_invite_link_copied: "copied the WhatsApp group link"
+        whatsapp_group_link_opened: "opened the WhatsApp group link (%{via})"
+        whatsapp_group_via:
+          button: "button"
+          qr: "QR code"
+          link: "shared link"
+          direct: "direct"
       milestones:
         first_account: "first account"
         first_transaction: "first transaction"
@@ -475,6 +497,11 @@ en:
         forgot: "forgot to note"
         no_point: "saw no point"
         other: "something else"
+      whatsapp_invite:
+        pending: "WhatsApp: invited %{count}/%{max}, no answer yet"
+        joined_via_link: "WhatsApp: joined through the link"
+        already_joined: "WhatsApp: already in the group"
+        never_ask: "WhatsApp: don't ask again"
       open_in_posthog: "Open in PostHog ↗"
       progress:
         title: "Progress"

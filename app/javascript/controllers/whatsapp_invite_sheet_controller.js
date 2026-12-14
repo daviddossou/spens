@@ -1,15 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The WhatsApp group invitation inside the bottom sheet: the QR view, the copy button, the
-// "join" answer sent alongside the link, and what the server can't see (QR viewed, link
-// copied, sheet closed without an answer).
+// "join" answer sent alongside the link, and what the server can't see on its own (QR viewed,
+// link copied, sheet closed without an answer), reported to it.
 export default class extends Controller {
   static targets = ["copyButton", "copyLabel"]
-  static values = { source: String, count: Number, answerUrl: String, copiedLabel: String }
+  static values = { source: String, answerUrl: String, eventsUrl: String, copiedLabel: String }
 
   showQr() {
     this.element.dataset.view = "qr"
-    this.capture("whatsapp_invite_qr_viewed", { source: this.sourceValue })
+    this.report("qr_viewed")
   }
 
   hideQr() {
@@ -22,20 +22,14 @@ export default class extends Controller {
     await navigator.clipboard.writeText(this.copyButtonTarget.dataset.url)
 
     label.textContent = this.copiedLabelValue
-    this.capture("whatsapp_invite_link_copied", { source: this.sourceValue })
+    this.report("link_copied")
     setTimeout(() => { label.textContent = original }, 2000)
   }
 
   // The link itself opens WhatsApp in a new tab; the answer is recorded on the side.
   join() {
     this.answered()
-    const token = document.querySelector('meta[name="csrf-token"]')?.content
-    fetch(this.answerUrlValue, {
-      method: "PATCH",
-      keepalive: true,
-      headers: { "X-CSRF-Token": token, "Content-Type": "application/x-www-form-urlencoded" },
-      body: "answer=join"
-    })
+    this.send("PATCH", this.answerUrlValue, { answer: "join" })
     this.closeSheet()
   }
 
@@ -47,7 +41,7 @@ export default class extends Controller {
     if (this.isAnswered) return
 
     this.isAnswered = true
-    this.capture("whatsapp_invite_dismissed", { source: this.sourceValue, count: this.countValue })
+    this.report("dismissed")
   }
 
   closeSheet() {
@@ -55,7 +49,18 @@ export default class extends Controller {
     if (sheet) this.application.getControllerForElementAndIdentifier(sheet, "bottom-sheet")?.close()
   }
 
-  capture(event, properties) {
-    window.posthog?.capture(event, properties)
+  report(name) {
+    this.send("POST", this.eventsUrlValue, { name, source: this.sourceValue })
+  }
+
+  // keepalive: the sheet may be closing, or WhatsApp opening, while this leaves
+  send(method, url, params) {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    fetch(url, {
+      method,
+      keepalive: true,
+      headers: { "X-CSRF-Token": token, "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(params).toString()
+    })
   }
 }

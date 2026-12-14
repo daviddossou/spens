@@ -3,8 +3,8 @@
   <div class="whatsapp-invite"
        data-controller="whatsapp-invite-sheet"
        data-whatsapp-invite-sheet-source-value="<%= @source %>"
-       data-whatsapp-invite-sheet-count-value="<%= current_user.whatsapp_invites_shown %>"
        data-whatsapp-invite-sheet-answer-url-value="<%= whatsapp_invite_path %>"
+       data-whatsapp-invite-sheet-events-url-value="<%= whatsapp_invite_events_path %>"
        data-whatsapp-invite-sheet-copied-label-value="<%= t('.copied') %>"
        data-action="bottom-sheet:closed@window->whatsapp-invite-sheet#closed">
     <section class="whatsapp-invite__invite" data-whatsapp-invite-sheet-target="invite">

@@ -23,6 +23,7 @@
           <%= t("admin.users.joined", date: l(@user.created_at.to_date, format: :long)) %>
           · <%= t("admin.users.came_from", source: t("admin.users.sources.#{source}")) %><%= " “#{campaign}”" if campaign %>
           <% if (tracking = admin_tracking_before(@user)) %> · <%= tracking %><% end %>
+          <% if (whatsapp = admin_whatsapp_invite(@user)) %> · <%= whatsapp %><% end %>
           <% if @snapshot.platforms.any? %> · <%= admin_platforms(@snapshot.platforms) %><% end %>
           <% if (space = @user.owned_spaces.first) %> · <%= [ space.locale&.upcase, space.country ].compact.join(" · ") %><% end %>
         </span>

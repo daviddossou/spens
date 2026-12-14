@@ -68,6 +68,22 @@ RSpec.describe "Admin users", type: :request do
         reason: I18n.t("admin.users.tracking_stop_reason.too_long"))))
     end
 
+    it "shows where the person stands with the WhatsApp group" do
+      target.update!(whatsapp_invites_shown: 2, whatsapp_invite_last_shown_at: 1.day.ago)
+      get admin_user_path(id: target.id)
+      expect(response.body).to include(I18n.t("admin.users.whatsapp_invite.pending", count: 2, max: 3))
+
+      target.update!(whatsapp_invite_state: "joined_via_link")
+      get admin_user_path(id: target.id)
+      expect(response.body).to include(I18n.t("admin.users.whatsapp_invite.joined_via_link"))
+    end
+
+    it "says nothing about WhatsApp before the first invitation" do
+      get admin_user_path(id: target.id)
+
+      expect(response.body).not_to include("WhatsApp:")
+    end
+
     it "shows which users are internal" do
       target.update!(internal: true)
 
