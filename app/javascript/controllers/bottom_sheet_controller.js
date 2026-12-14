@@ -47,6 +47,7 @@ export default class extends Controller {
   }
 
   close() {
+    if (this.isOpen) this.dispatch("closed")
     this.element.removeAttribute("data-state")
     document.body.classList.remove("bottom-sheet-open")
     document.removeEventListener("keydown", this._onKeydown)

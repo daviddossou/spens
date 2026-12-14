@@ -35,6 +35,9 @@ Rails.application.routes.draw do
     post "reminder/unsubscribe", to: "reminders#stop"
     resource :push_subscription, only: [ :create, :destroy ]
 
+    # Invitation to the users' WhatsApp group, in the bottom sheet
+    resource :whatsapp_invite, only: [ :show, :update ]
+
     # Lifecycle e-mails (welcome...): open pixel, tracked link, stop link
     get "e/:email/open", to: "email_events#open", as: :email_open
     get "e/:email/click", to: "email_events#click", as: :email_click
@@ -54,6 +57,8 @@ Rails.application.routes.draw do
     post "meta/events", to: "meta_events#create", as: :meta_events
     # Short redirects printed in the guide PDF (QR codes + links)
     get "g/:code", to: "short_links#show", as: :short_link
+    # The users' WhatsApp group, through Spens so every way in is counted
+    get "whatsapp-group", to: "whatsapp_groups#show", as: :whatsapp_group
     # Short redirects posted in the WhatsApp training group (one code per message)
     get "c/:code", to: "cohort_links#show", as: :cohort_link
     get "privacy", to: "legal#privacy", as: :privacy
@@ -200,6 +205,7 @@ Rails.application.routes.draw do
       resource :first_days, only: [ :show, :update ]
       resource :balances, only: [ :show, :update ]
       resource :summaries, only: [ :show, :update ]
+      resource :qualification, only: :update
     end
   end
 

@@ -23,6 +23,24 @@ fr:
     invalid_goal: "Choisis un objectif dans la liste."
 
   onboarding:
+    qualification:
+      eyebrow: "UNE QUESTION · FACULTATIVE"
+      skip: "Passer"
+      question_1: "Avant Spens, tu suivais tes dépenses comment ?"
+      answers_1:
+        notebook: "Un carnet"
+        spreadsheet: "Excel"
+        other_app: "Une autre appli"
+        envelopes: "Enveloppes"
+        never_tried: "Je n'ai jamais essayé"
+      question_2: "Et qu'est-ce qui t'a fait arrêter ?"
+      answers_2:
+        too_long: "Ça prenait trop de temps"
+        forgot: "J'oubliais de noter"
+        no_point: "Je ne voyais pas à quoi ça servait"
+        other: "Autre chose"
+      thanks_title: "Merci, c'est noté."
+      thanks_text: "Ta réponse nous aide à faire Spens pour les gens comme toi. Tu peux la changer dans ton profil."
     validations:
       invalid_goal: "%{goals} : cet objectif n'existe pas. Choisis un objectif dans la liste."
     errors:

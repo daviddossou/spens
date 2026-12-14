@@ -8,23 +8,34 @@
   </header>
 
   <div class="onboarding-step__body">
-    <div class="gather-total">
-      <p class="gather-total__label"><%= t('.total_label') %></p>
-      <p class="gather-total__amount"><%= account_money(@total) %></p>
-      <p class="gather-total__count"><%= t('.total_places', count: @accounts.size) %> · <%= t('.spent_today', amount: account_money(@spent)) %></p>
-    </div>
+    <%= turbo_frame_tag "summary_body", class: "summary-body" do %>
+      <% if @card == "second" %>
+        <div class="gather-total gather-total--compact">
+          <p class="gather-total__label"><%= t('.total_label') %></p>
+          <p class="gather-total__amount"><%= account_money(@total) %></p>
+        </div>
+      <% else %>
+        <div class="gather-total">
+          <p class="gather-total__label"><%= t('.total_label') %></p>
+          <p class="gather-total__amount"><%= account_money(@total) %></p>
+          <p class="gather-total__count"><%= t('.total_places', count: @accounts.size) %> · <%= t('.spent_today', amount: account_money(@spent)) %></p>
+        </div>
 
-    <ul class="gather-list">
-      <% @accounts.each do |account| %>
-        <% icon, label = picker_icon_and_label(account.name) %>
-        <li class="gather-list__row">
-          <span class="gather-list__name"><span aria-hidden="true"><%= icon %></span> <%= label %></span>
-          <span class="gather-list__balance"><%= account_money(account.balance) %></span>
-        </li>
+        <ul class="gather-list">
+          <% @accounts.each do |account| %>
+            <% icon, label = picker_icon_and_label(account.name) %>
+            <li class="gather-list__row">
+              <span class="gather-list__name"><span aria-hidden="true"><%= icon %></span> <%= label %></span>
+              <span class="gather-list__balance"><%= account_money(account.balance) %></span>
+            </li>
+          <% end %>
+        </ul>
+
+        <p class="gather-note"><%= t('.note') %></p>
       <% end %>
-    </ul>
 
-    <p class="gather-note"><%= t('.note') %></p>
+      <%= render "onboarding/summaries/qualification", card: @card, user: current_user if @card.in?(%w[question second thanks]) %>
+    <% end %>
 
     <div class="onboarding-step__actions">
       <%= button_to t('.enter'), onboarding_summaries_path, method: :patch,

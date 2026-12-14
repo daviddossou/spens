@@ -31,6 +31,6 @@ module OnboardingRedirection
   def onboarding_controller?
     controller_name == "onboarding" || controller_name == "savings_projections" ||
     controller_name == "financial_goals" ||
-    controller_name.in?(%w[profile_setups first_days balances summaries spaces]) || onboarding_sheet?
+    controller_name.in?(%w[profile_setups first_days balances summaries qualifications spaces]) || onboarding_sheet?
   end
 end

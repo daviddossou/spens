@@ -23,6 +23,55 @@ RSpec.describe 'Onboarding::SummariesController', type: :request do
     expect(response.body.index('Mobile Money')).to be < response.body.index('Wallet')
   end
 
+  describe 'the optional question' do
+    let(:question) { CGI.escapeHTML(I18n.t('onboarding.qualification.question_1')) }
+    let(:second_question) { CGI.escapeHTML(I18n.t('onboarding.qualification.question_2')) }
+
+    it 'asks how the person tracked spending before, and counts the card as seen' do
+      allow(Analytics).to receive(:track)
+
+      get onboarding_summaries_path
+
+      expect(response.body).to include(question, CGI.escapeHTML(I18n.t('onboarding.qualification.answers_1.never_tried')))
+      expect(response.body).not_to include(second_question)
+      expect(Analytics).to have_received(:track).with(user, 'qualification_viewed')
+    end
+
+    it 'opens the second question for someone who already tried, with the total folded' do
+      user.update!(tracking_before: 'notebook')
+
+      get onboarding_summaries_path(card: 'second')
+
+      expect(response.body).to include(second_question, 'gather-total--compact')
+      expect(response.body).not_to include(copy.call(:note))
+    end
+
+    it 'never opens the second question for someone who never tried' do
+      user.update!(tracking_before: 'never_tried')
+
+      get onboarding_summaries_path(card: 'second')
+
+      expect(response.body).not_to include(second_question, question)
+    end
+
+    it 'thanks once answered' do
+      user.update!(tracking_before: 'envelopes')
+
+      get onboarding_summaries_path(card: 'thanks')
+
+      expect(response.body).to include(CGI.escapeHTML(I18n.t('onboarding.qualification.thanks_title')))
+    end
+
+    it 'stays away once answered or skipped' do
+      user.update!(tracking_before: 'skipped')
+
+      get onboarding_summaries_path
+
+      expect(response.body).not_to include(question)
+      expect(response.body).to include(copy.call(:enter))
+    end
+  end
+
   it 'completes onboarding and enters the app' do
     allow(Analytics).to receive(:track)
 

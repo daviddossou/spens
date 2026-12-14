@@ -182,8 +182,33 @@
 }
 
 .app-header__dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-off-white, #EBEDF7);
+}
+
+.app-header__dropdown-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--color-primary, #3F51B5);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-header__dropdown-who {
+  min-width: 0;
+}
+
+.app-header__dropdown-handle {
+  display: none;
 }
 
 .app-header__dropdown-name {
@@ -270,4 +295,110 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* "Join" beside the WhatsApp group entry, until the invitation is answered */
+.app-header__dropdown-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-header__dropdown-chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-muted, #8D909F);
+}
+
+/* The WhatsApp group while unanswered: the one row that asks for a tap */
+.app-header__dropdown-item--invite {
+  background-color: color-mix(in srgb, var(--color-success) 8%, transparent);
+}
+
+.app-header__dropdown-item--invite .app-header__dropdown-icon {
+  color: var(--color-success-dark);
+}
+
+/* Phones: the menu rises from the bottom, under the thumb, over a dimmed page */
+@media (max-width: 767px) {
+  .app-header:has(.app-header__dropdown[data-visible]) {
+    z-index: 210;
+  }
+
+  .app-header__dropdown-backdrop {
+    background-color: rgba(20, 22, 33, 0.45);
+  }
+
+  .app-header__dropdown {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-width: 0;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: 0 0.75rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    animation: app-header-sheet-up 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .app-header__dropdown-handle {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0.75rem auto 0.5rem;
+    border-radius: 2px;
+    background-color: var(--color-secondary-20, #d9dadf);
+  }
+
+  .app-header__dropdown-header {
+    padding: 0.5rem 0.25rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .app-header__dropdown-name {
+    font-size: 1rem;
+  }
+
+  .app-header__dropdown-email {
+    font-size: 0.875rem;
+  }
+
+  .app-header__dropdown-item {
+    gap: 0.875rem;
+    padding: 0.875rem 0.75rem;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .app-header__dropdown-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .app-header__dropdown-divider {
+    margin: 0.5rem 0.75rem;
+  }
+}
+
+@keyframes app-header-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header__dropdown {
+    animation: none;
+  }
+}
+
+.app-header__dropdown-pill {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-success-dark);
+  background: var(--color-success-20);
+  border-radius: 999px;
 }

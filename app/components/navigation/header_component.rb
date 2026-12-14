@@ -51,4 +51,8 @@ class Navigation::HeaderComponent < ViewComponent::Base
   def space_name
     current_space&.name
   end
+
+  def whatsapp_invite_pending?
+    current_user.whatsapp_invite_state == "pending"
+  end
 end

@@ -77,6 +77,17 @@ module AdminHelper
     [ user.first_name, user.last_name.to_s.first.presence&.then { "#{_1}." } ].compact_blank.join(" ").presence || user.email
   end
 
+  # The summary's question, beside the sign-up source: how they tracked before, why they stopped.
+  def admin_tracking_before(user)
+    return if user.tracking_before.blank?
+
+    before = t("admin.users.tracking_before.#{user.tracking_before}")
+    return t("admin.users.tracked_before", answer: before) if user.tracking_stop_reason.blank?
+
+    t("admin.users.tracked_before_stopped", answer: before,
+                                            reason: t("admin.users.tracking_stop_reason.#{user.tracking_stop_reason}"))
+  end
+
   def admin_initials(user)
     [ user&.first_name, user&.last_name ].compact_blank.map { _1.first.upcase }.join.presence || "?"
   end
