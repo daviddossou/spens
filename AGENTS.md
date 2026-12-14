@@ -4,6 +4,8 @@
 
 - The remote is `daviddossou`, not `origin`. Before branching: `git fetch daviddossou`, fast-forward `main`, then branch off it.
 - When quoting a UI string on GitHub, use the English locale value.
+- A PR stacked on another branch must target `main` before it is merged. If its base PR is already merged, retarget it first; merged into a merged branch, it never reaches `main`.
+- After a merge, check the commit is on `main`: `git merge-base --is-ancestor <sha> daviddossou/main`.
 
 ## Commands
 
@@ -26,5 +28,6 @@
 
 - Guesses only prefill. Whatever the parser, AI or learned keywords guess must never hide, disable or lock a choice. Only the page the form was opened from can pin something.
 - Track every step of a feature in PostHog: what users bring, how well the system does, what they correct. Counts and categories only, never amounts, labels or file names. List the events in the PR.
+- Everything we build must be trackable. Plan the tracking before building, as part of the design: every screen, button, link and exit gets an event. A link that leaves Spens (WhatsApp, store, partner) goes through a Spens redirect (e.g. `spens.me/whatsapp-group`) that records the click first.
 - The PostHog host stays `us.i.posthog.com`. Events sent to the wrong region are dropped silently.
 - Leave PostHog consent gating alone unless asked. It's backlog on purpose.
