@@ -29,6 +29,12 @@ RSpec.describe "Admin::Pulse queries" do
       expect(live.map(&:user)).to eq([ awa, idriss ])
       expect(live.first.name).to eq("transaction_created")
     end
+
+    it "leaves out people whose only recent events are messages Spens sent them" do
+      event(create(:user), 2.minutes.ago, "reminder_sent")
+
+      expect(described_class.new(users: users, now: now).call).to be_empty
+    end
   end
 
   describe Admin::Pulse::Today do
@@ -42,6 +48,15 @@ RSpec.describe "Admin::Pulse queries" do
 
       expect(metric.value).to eq(1)
       expect(metric.average).to eq((1 / 7.0).round(1))
+    end
+
+    it "does not count people whose only events today are messages Spens sent them" do
+      user = create(:user, created_at: 2.days.ago)
+      %w[reminder_sent lifecycle_email_sent lifecycle_email_opened].each { event(user, 1.hour.ago, _1) }
+
+      metric = described_class.new(users: users, now: now).call.find { _1.key == :active_people }
+
+      expect(metric.value).to eq(0)
     end
 
     it "counts real transactions only, leaving opening balances out" do
@@ -84,6 +99,13 @@ RSpec.describe "Admin::Pulse queries" do
       expect(days.to_h[3.days.ago.to_date]).to eq(1)
       expect(days.to_h[2.days.ago.to_date]).to eq(0)
     end
+
+    it "counts a page view as activity but not a message Spens sent" do
+      event(create(:user), now - 1.hour, "page_viewed")
+      event(create(:user), now - 1.hour, "reminder_sent")
+
+      expect(described_class.new(users: users, now: now).call.last).to eq([ now.to_date, 1 ])
+    end
   end
 
   describe Admin::Pulse::SignupFunnel do
@@ -100,6 +122,13 @@ RSpec.describe "Admin::Pulse queries" do
 
       expect(steps).to eq(signed_up: 2, confirmed: 1, onboarded: 1, first_account: 1,
                           first_transaction: 1, came_back: 1)
+    end
+
+    it "does not take a reminder received another day for a return" do
+      user = create(:user, created_at: 2.days.ago)
+      event(user, 1.day.ago, "reminder_sent")
+
+      expect(described_class.new(users: users, now: now).call.to_h[:came_back]).to eq(0)
     end
   end
 
@@ -122,6 +151,7 @@ RSpec.describe "Admin::Pulse queries" do
       event(user, 1.minute.ago, "page_viewed")
       event(user, 1.minute.ago, "transactions#create")
       event(user, 1.minute.ago, "reminder_sent")
+      event(user, 1.minute.ago, "lifecycle_email_opened")
 
       expect(described_class.new(users: users).call).to eq(kept)
     end

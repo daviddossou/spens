@@ -32,6 +32,7 @@ module Admin
       # Active on a later local day than the one they signed up on.
       def came_back
         later = ActivityEvent.where("activity_events.user_id = users.id")
+                             .by_people
                              .where("DATE(activity_events.occurred_at AT TIME ZONE 'UTC' AT TIME ZONE #{@zone}) > " \
                                     "DATE(users.created_at AT TIME ZONE 'UTC' AT TIME ZONE #{@zone})")
         @cohort.where(later.arel.exists)
