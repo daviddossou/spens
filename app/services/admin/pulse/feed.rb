@@ -6,7 +6,7 @@ module Admin
     # events and messages Spens sent are left out: they would drown the rest.
     class Feed
       LIMIT = 25
-      HIDDEN = %w[page_viewed reminder_sent lifecycle_email_sent].freeze
+      HIDDEN = [ "page_viewed", *ActivityEvent::SENT_BY_SPENS ].freeze
       FILTERS = {
         "sign_ups" => %w[user_signed_up email_confirmed onboarding_completed invitation_accepted],
         "money" => %w[transaction_created transaction_updated transaction_deleted quick_entry_resolved

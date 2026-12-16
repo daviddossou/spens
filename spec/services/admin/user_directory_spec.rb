@@ -23,6 +23,8 @@ RSpec.describe Admin::UserDirectory do
     today = create(:user, created_at: 30.days.ago)
     create(:activity_event, user: today, occurred_at: 1.hour.ago)
     fresh = create(:user, created_at: 2.days.ago)
+    reminded = create(:user, created_at: 30.days.ago)
+    create(:activity_event, user: reminded, occurred_at: 1.hour.ago, name: "reminder_sent")
 
     expect(users(filter: "active_today")).to eq([ today ])
     expect(users(filter: "new_this_week")).to eq([ fresh ])
