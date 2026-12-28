@@ -28,6 +28,8 @@
 # the same event, so the history import (origin "posthog") never duplicates a live row.
 class ActivityEvent < ApplicationRecord
   ORIGINS = %w[live posthog].freeze
+  # Recorded under a person's id but done by Spens (or by a mail client's image proxy), not by them.
+  SENT_BY_SPENS = %w[reminder_sent lifecycle_email_sent lifecycle_email_opened].freeze
 
   belongs_to :user, optional: true
 
@@ -35,4 +37,5 @@ class ActivityEvent < ApplicationRecord
   validates :origin, inclusion: { in: ORIGINS }
 
   scope :recent, -> { order(occurred_at: :desc) }
+  scope :by_people, -> { where.not(name: SENT_BY_SPENS) }
 end

@@ -29,7 +29,7 @@ module Admin
     def filtered(key)
       case key
       when "internal" then User.where(internal: true)
-      when "active_today" then external.where(id: ActivityEvent.where(occurred_at: @now.beginning_of_day..@now).select(:user_id))
+      when "active_today" then external.where(id: active_today)
       when "new_this_week" then external.where(created_at: (@now - NEW_FOR)..@now)
       when "stuck_in_onboarding", "no_transaction", "gone_quiet" then follow_ups.public_send(key)
       else external
@@ -38,6 +38,7 @@ module Admin
 
     def external = User.external
     def follow_ups = Pulse::FollowUps.new(users: external, now: @now)
+    def active_today = ActivityEvent.by_people.where(occurred_at: @now.beginning_of_day..@now).select(:user_id)
 
     def searched(scope)
       return scope if @query.blank?

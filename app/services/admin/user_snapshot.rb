@@ -24,7 +24,7 @@ module Admin
       onboarded = Space.where(user_id: @ids, onboarding_current_step: "onboarding_completed").distinct.pluck(:user_id)
       days = active_days
       platforms = recent_platforms
-      last_seen = ActivityEvent.where(user_id: @ids).group(:user_id).maximum(:occurred_at)
+      last_seen = ActivityEvent.by_people.where(user_id: @ids).group(:user_id).maximum(:occurred_at)
 
       @ids.index_with do |id|
         Entry.new(stage: stage(milestones.fetch(id, []), onboarded.include?(id)),
@@ -48,6 +48,7 @@ module Admin
     def active_days
       first_day = @now.to_date - (DAYS - 1)
       ActivityEvent.where(user_id: @ids, occurred_at: first_day.beginning_of_day..@now)
+                   .by_people
                    .distinct
                    .pluck(:user_id, Arel.sql("DATE(activity_events.occurred_at AT TIME ZONE 'UTC' AT TIME ZONE #{@zone})"))
                    .group_by(&:first).transform_values { |rows| rows.map(&:last) }
@@ -55,6 +56,7 @@ module Admin
 
     def recent_platforms
       ActivityEvent.where(user_id: @ids, occurred_at: (@now - 30.days)..@now).where.not(platform: nil)
+                   .by_people
                    .distinct.pluck(:user_id, :platform)
                    .group_by(&:first).transform_values { |rows| rows.map(&:last).sort }
     end

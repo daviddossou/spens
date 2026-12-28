@@ -16,7 +16,7 @@ module Admin
 
       def call
         [
-          count_metric(:active_people) { |w| ActivityEvent.where(user_id: @user_ids, occurred_at: w).distinct.count(:user_id) },
+          count_metric(:active_people) { |w| ActivityEvent.by_people.where(user_id: @user_ids, occurred_at: w).distinct.count(:user_id) },
           count_metric(:sign_ups) { |w| @users.where(created_at: w).count },
           count_metric(:transactions) { |w| real_transactions.where(created_at: w).count },
           kept_rate,

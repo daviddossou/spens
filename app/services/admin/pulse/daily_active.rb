@@ -15,6 +15,7 @@ module Admin
       def call
         first_day = @now.to_date - (DAYS - 1)
         counts = ActivityEvent.where(user_id: @users.select(:id), occurred_at: first_day.beginning_of_day..@now)
+                              .by_people
                               .group(Arel.sql(local_day_sql))
                               .distinct.count(:user_id)
                               .transform_keys(&:to_date)

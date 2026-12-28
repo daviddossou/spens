@@ -33,6 +33,19 @@ RSpec.describe Admin::UserSnapshot do
     expect(entry.last_seen_at).to eq(now - 1.hour)
   end
 
+  it "does not take messages Spens sent them for activity" do
+    user = create(:user)
+    create(:activity_event, user: user, occurred_at: 3.days.ago, platform: "native")
+    create(:activity_event, user: user, occurred_at: now - 1.hour, name: "reminder_sent")
+    create(:activity_event, user: user, occurred_at: now - 2.hours, name: "lifecycle_email_opened", platform: "web")
+
+    entry = snapshot(user)
+
+    expect(entry.active_days).to eq([ 3.days.ago.to_date ])
+    expect(entry.platforms).to eq(%w[native])
+    expect(entry.last_seen_at).to eq(3.days.ago)
+  end
+
   it "has a fourteen-day window ending today" do
     expect(described_class.window(now)).to eq(((now.to_date - 13)..now.to_date).to_a)
   end
