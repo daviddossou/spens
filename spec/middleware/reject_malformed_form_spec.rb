@@ -12,4 +12,14 @@ RSpec.describe Middleware::RejectMalformedForm, type: :request do
 
     expect(response).to have_http_status(:bad_request)
   end
+
+  it "answers 400 to a multipart request with an empty body and no content length" do
+    env = Rack::MockRequest.env_for("/users/sign_in", method: "POST", input: "",
+                                                      "CONTENT_TYPE" => "multipart/form-data; boundary=b")
+    env.delete("CONTENT_LENGTH")
+
+    status, = described_class.new(->(_env) { [ 200, {}, [] ] }).call(env)
+
+    expect(status).to eq(400)
+  end
 end
